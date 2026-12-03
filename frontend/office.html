@@ -1,0 +1,1127 @@
+<title>AI Korxona</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: animatsion ofis sahnasi tepada, ostida egasining boshqaruv pulti (buyruq, jamoa, HR, jadval, jurnal).
+   Bitta "kunduzgi studiya" ko'rinishi — ataylab yagona yorug' mavzu. */
+:root {
+  color-scheme: light;
+  --sky: #DCEBF5;          /* sahifa foni */
+  --ink: #23324A;          /* asosiy matn */
+  --ink-soft: #5D6B82;
+  --paper: #FFFFFF;        /* panel */
+  --line: #D5E0EB;
+  --sun: #F4A73B;          /* aksent: iliq to'q sariq */
+  --sun-deep: #C9781A;
+  --ok: #2E9E6A; --warn: #D98A1C; --bad: #D3504A; --info: #3B7BD8;
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body { background: var(--sky); color: var(--ink); font-family: var(--font-body); font-size: 15px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 16px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 44px; height: 44px; border-radius: 14px; background: var(--sun); display: grid; place-items: center;
+  box-shadow: inset 0 -4px 0 var(--sun-deep); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.6rem; margin: 0; letter-spacing: .2px; }
+.sub { color: var(--ink-soft); font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-weight: 700; font-size: .78rem; padding: 6px 12px; border-radius: 999px; background: var(--paper);
+  border: 1px solid var(--line); display: inline-flex; gap: 6px; align-items: center; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.chip.demo .dot { background: var(--warn); }
+.clock { font-variant-numeric: tabular-nums; }
+
+.stage { background: #F7E6CC; border-radius: 22px; overflow: hidden; border: 3px solid #fff;
+  box-shadow: 0 18px 40px -20px rgba(35,50,74,.45); }
+.stage svg { display: block; width: 100%; height: auto; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+@media (max-width: 880px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--paper); border-radius: 18px; padding: 18px; border: 1px solid var(--line); min-width: 0; }
+.card h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0 0 12px; }
+label { display: grid; gap: 4px; font-weight: 700; font-size: .82rem; color: var(--ink-soft); }
+input, textarea, select { font: inherit; color: var(--ink); background: #F5F8FB; border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 11px; }
+textarea { min-height: 84px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--sun); outline-offset: 1px; }
+.form { display: grid; gap: 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; padding: 10px 16px; cursor: pointer;
+  background: var(--sun); color: #3A2306; box-shadow: inset 0 -3px 0 var(--sun-deep); }
+button:hover { filter: brightness(1.05); }
+button.ghost { background: #EEF3F8; color: var(--ink); box-shadow: inset 0 -3px 0 #D3DDE8; }
+button.ok { background: var(--ok); color: #fff; box-shadow: inset 0 -3px 0 #1F7550; }
+button.no { background: var(--bad); color: #fff; box-shadow: inset 0 -3px 0 #A63A35; }
+button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
+.answer { white-space: pre-wrap; background: #FFF6E8; border: 1px solid #F3D9AE; border-radius: 12px; padding: 12px;
+  font-size: .9rem; max-height: 240px; overflow: auto; }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
+.tab { background: #EEF3F8; color: var(--ink-soft); box-shadow: none; padding: 8px 13px; font-size: .86rem; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+.badge { display: inline-block; min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--bad); color: #fff;
+  font-size: .72rem; margin-left: 4px; }
+
+.agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.agent { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 6px; cursor: pointer; background: #FBFDFF; }
+.agent:hover { border-color: var(--sun); }
+.agent .nm { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.sw { width: 14px; height: 14px; border-radius: 5px; flex: none; }
+.agent .ttl { color: var(--ink-soft); font-size: .8rem; }
+.agent .act { font-size: .84rem; }
+.meter { height: 6px; background: #E8EEF4; border-radius: 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ok); }
+.pill { font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .5px; }
+.st-working { background: #E3F0FF; color: var(--info); } .st-meeting { background: #FFF0DB; color: var(--sun-deep); }
+.st-reviewing { background: #EFE6FF; color: #6E45C4; } .st-idle { background: #E8F6EE; color: var(--ok); }
+.st-break { background: #FCE8F1; color: #B83C78; } .st-home { background: #ECEFF3; color: var(--ink-soft); }
+
+.proj { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.phases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.phases span { font-size: .68rem; font-weight: 800; text-align: center; padding: 4px 2px; border-radius: 8px; background: #EEF3F8; color: var(--ink-soft); }
+.phases span.on { background: var(--sun); color: #3A2306; } .phases span.past { background: #D9EFE3; color: var(--ok); }
+.tasks { display: grid; gap: 4px; font-size: .84rem; }
+.tasks div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 4px; }
+.tasks b { font-variant-numeric: tabular-nums; }
+.list { display: grid; gap: 10px; }
+.hr { border: 1px solid #F3D9AE; background: #FFF9EF; border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.empty { color: var(--ink-soft); font-size: .9rem; padding: 10px 0; }
+.log { display: grid; gap: 6px; max-height: 420px; overflow: auto; font-size: .86rem; }
+.log div { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; }
+.log time { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.sched { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.days { display: flex; gap: 4px; flex-wrap: wrap; }
+.days label { display: flex; align-items: center; gap: 3px; font-size: .8rem; }
+.note { font-size: .8rem; color: var(--ink-soft); }
+.report { white-space: pre-wrap; font-size: .85rem; background: #F2FAF5; border: 1px solid #CDEBD9; border-radius: 10px; padding: 10px; max-height: 220px; overflow: auto; }
+
+.solo { background: linear-gradient(160deg, #FFF0F6, var(--paper) 60%); border-color: #F5C6DC; display: grid; gap: 10px; }
+.solo-head { display: flex; gap: 12px; align-items: center; }
+.solo-avatar { flex: none; width: 84px; height: 84px; border-radius: 20px; border: 3px solid #fff; box-shadow: 0 6px 16px -6px rgba(184,60,120,.45); object-fit: cover; }
+.prices { display: flex; flex-wrap: wrap; gap: 6px; }
+.prices span { font-size: .78rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+/* Sahna personajlari */
+.char { cursor: pointer; }
+.char .bob { animation: none; }
+.char.walking .bob { animation: bob .36s ease-in-out infinite; }
+.char.working .hand, .char.reviewing .hand { animation: type .25s ease-in-out infinite alternate; }
+.char.gym .bob { animation: jump .7s ease-in-out infinite; }
+.char.play .hand { animation: type .18s ease-in-out infinite alternate; }
+.char .lids { animation: blink 4.2s infinite; transform-box: fill-box; transform-origin: center; }
+.char.home { opacity: 0; transition: opacity .8s; }
+.char.fired { opacity: 0; transition: opacity 1.5s; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes jump { 50% { transform: translateY(-9px); } }
+@keyframes type { to { transform: translateY(-2px); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(0); } 97% { transform: scaleY(1); } }
+.screen-on { animation: glow 1.6s ease-in-out infinite alternate; }
+@keyframes glow { to { fill: #9FE3FF; } }
+@media (prefers-reduced-motion: reduce) { .char .bob, .char .hand, .char .lids, .screen-on { animation: none !important; } }
+.tip { position: fixed; z-index: 20; background: var(--ink); color: #fff; border-radius: 12px; padding: 10px 12px;
+  font-size: .82rem; max-width: 260px; pointer-events: none; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+/* Xodim paneli: kompyuterda o'ngdan chiquvchi panel, telefonda pastdan chiquvchi varaq */
+.scrim[hidden], .drawer[hidden] { display: none !important; }
+.scrim { position: fixed; inset: 0; background: rgba(35,50,74,.35); z-index: 30; }
+.drawer { position: fixed; z-index: 31; background: var(--paper); display: grid; grid-template-rows: auto minmax(0,1fr);
+  top: 0; right: 0; bottom: 0; width: min(460px, 100vw); box-shadow: -20px 0 50px -20px rgba(35,50,74,.5);
+  padding-right: env(safe-area-inset-right, 0px); animation: slideIn .22s ease-out; }
+@keyframes slideIn { from { transform: translateX(40px); opacity: 0; } }
+@media (max-width: 640px) {
+  .drawer { top: auto; left: 0; width: 100%; max-height: 88vh; border-radius: 22px 22px 0 0;
+    padding-left: env(safe-area-inset-left, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); animation-name: sheetIn; }
+  @keyframes sheetIn { from { transform: translateY(40px); opacity: 0; } }
+}
+.dr-head { display: flex; gap: 12px; align-items: center; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+.dr-av { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+  font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); object-fit: cover; }
+.dr-head h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0; }
+.dr-x { margin-left: auto; background: #EEF3F8; color: var(--ink); box-shadow: none; width: 40px; height: 40px; padding: 0; font-size: 1.3rem; flex: none; }
+.dr-body { overflow: auto; padding: 14px 16px 24px; display: grid; gap: 16px; align-content: start; }
+.dr-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.dr-stats div { background: #F5F8FB; border-radius: 12px; padding: 8px 10px; }
+.dr-stats b { display: block; font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.dr-stats span { font-size: .74rem; color: var(--ink-soft); font-weight: 700; }
+.dr-sec h3 { font-family: var(--font-display); font-weight: 600; font-size: 1rem; margin: 0 0 8px; }
+.tk { border: 1px solid var(--line); border-radius: 12px; }
+.tk + .tk { margin-top: 8px; }
+.tk summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; }
+.tk summary::-webkit-details-marker { display: none; }
+.tk summary .t { font-weight: 800; font-size: .9rem; }
+.tk summary .p { font-size: .76rem; color: var(--ink-soft); }
+.tk summary .s { grid-row: span 2; align-self: center; text-align: right; font-weight: 800; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.tk.need { border-color: var(--sun); background: #FFFBF3; }
+.tk .in { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .86rem; }
+.tk .blk { white-space: pre-wrap; background: #F5F8FB; border-radius: 10px; padding: 8px 10px; max-height: 220px; overflow: auto; }
+.tk .blk.rv { background: #F3EEFF; }
+.tk .lb { font-size: .74rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .4px; }
+.s-ok { color: var(--ok); } .s-bad { color: var(--bad); } .s-wait { color: var(--info); } .s-need { color: var(--sun-deep); }
+.copy { white-space: pre-wrap; background: #FFF0F6; border: 1px dashed #E8A3C4; border-radius: 10px; padding: 10px; font-size: .86rem; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 22V10l10-7 10 7v12h-7v-7h-6v7z" fill="#fff"/></svg>
+      </div>
+      <div>
+        <h1>AI Korxona</h1>
+        <div class="sub" id="teamName">Arxitektura bo'limi · 1-otdel</div>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="modeChip"><span class="dot"></span><span id="modeText">Ulanmoqda…</span></span>
+      <span class="chip" id="dayChip">Ish vaqti</span>
+      <span class="chip clock" id="clock">--:--</span>
+    </div>
+  </header>
+
+  <div class="stage"><svg id="scene" viewBox="0 0 1200 760" role="img" aria-label="Arxitektura bo'limi ofisi: agentlar hozir nima qilayotgani"></svg></div>
+
+  <div class="grid">
+    <div style="display:grid;gap:16px;min-width:0">
+      <section class="card">
+        <h2>Menejerga topshiriq</h2>
+        <form class="form" id="cmdForm">
+          <label for="cTitle">Loyiha nomi<input id="cTitle" required value="Ikki qavatli turar-joy uyi, Toshkent"></label>
+          <label for="cBrief">Topshiriq tavsifi<textarea id="cBrief" required>Yer maydoni 6 sotix. 4 yotoqxona, mehmonxona, oshxona-ovqatlanish zonasi, 2 hammom, garaj. Zamonaviy o'zbek uslubi, fasadda g'isht va yog'och. Konsept, interyer, AR chizmalar, konstruktiv sxema va dastlabki smeta kerak.</textarea></label>
+          <label for="cBudget">Byudjet<input id="cBudget" value="120 000 $"></label>
+          <div class="row"><button type="submit">Menejerga yuborish</button><button type="button" class="ghost" id="runNow">Siklni hozir boshlash</button></div>
+        </form>
+      </section>
+      <section class="card solo" id="soloCard">
+        <div class="solo-head">
+          <img class="solo-avatar" width="84" height="84" alt="Lola, surat ustasi portreti" src="data:image/webp;base64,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">
+          <div style="min-width:0">
+            <div class="note">Yakka xodim · jamoasiz</div>
+            <h2 style="margin:0">Lola — Surat ustasi</h2>
+            <div class="row" style="align-items:center;gap:8px;margin-top:4px"><span class="pill st-idle" id="soloStatus">Stolda</span><span class="note" id="soloAct">—</span></div>
+          </div>
+        </div>
+        <p class="note">Higgsfield orqali kinematografik suratlar yaratadi. Har bir surat oldidan ko'rsatkichlarni so'raydi, kredit narxini aytadi va faqat sizning tasdig'ingizdan keyin ishlaydi. Claude suhbatida <b>"surat ustasi"</b> deb chaqiring.</p>
+        <div class="prices">
+          <span>Banana Pro 2k <b>2 kr</b></span><span>Banana Pro 4k <b>4 kr</b></span><span>Soul Cinema <b>~1 kr</b></span><span>GPT-2 high <b>7 kr</b></span><span>Seedream 5.5 <b>1.5 kr</b></span>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Menejerdan so'rash</h2>
+        <form class="form" id="askForm">
+          <label for="aQ">Savolingiz<input id="aQ" value="Loyiha qaysi bosqichda va kim nima qilyapti?"></label>
+          <div class="row"><button type="submit">So'rash</button></div>
+          <div class="answer" id="answer" hidden></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="team" aria-selected="true">Jamoa</button>
+        <button class="tab" role="tab" data-tab="projects" aria-selected="false">Loyihalar</button>
+        <button class="tab" role="tab" data-tab="hr" aria-selected="false">HR so'rovlari<span class="badge" id="hrBadge" hidden>0</span></button>
+        <button class="tab" role="tab" data-tab="schedule" aria-selected="false">Kunlik rejim</button>
+        <button class="tab" role="tab" data-tab="log" aria-selected="false">Jurnal</button>
+      </div>
+      <div data-panel="team"><div class="agents" id="agents"></div></div>
+      <div data-panel="projects" hidden><div class="list" id="projects"></div></div>
+      <div data-panel="hr" hidden><div class="list" id="hr"></div></div>
+      <div data-panel="schedule" hidden>
+        <form class="form" id="schedForm">
+          <div class="sched">
+            <label for="sStart">Ish boshlanishi<input type="time" id="sStart"></label>
+            <label for="sEnd">Ish tugashi<input type="time" id="sEnd"></label>
+            <label for="sL1">Tushlik (dan)<input type="time" id="sL1"></label>
+            <label for="sL2">Tushlik (gacha)<input type="time" id="sL2"></label>
+            <label for="sG1">Sport (dan)<input type="time" id="sG1"></label>
+            <label for="sG2">Sport (gacha)<input type="time" id="sG2"></label>
+            <label for="sCycle">Ish sikli, daqiqa<input type="number" id="sCycle" min="1" max="240"></label>
+            <label for="sAlways">Kecha-kunduz<select id="sAlways"><option value="0">Yo'q</option><option value="1">Ha</option></select></label>
+          </div>
+          <div class="days" id="sDays"></div>
+          <p class="note">Jamoa shu jadval bo'yicha har sikl loyihani bir bosqich oldinga suradi va ish tugaguncha (1 oy bo'lsa ham) davom etadi. Ish vaqtidan tashqari agentlar uyga ketadi.</p>
+          <div class="row"><button type="submit">Jadvalni saqlash</button></div>
+        </form>
+      </div>
+      <div data-panel="log" hidden><div class="log" id="log"></div></div>
+    </section>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drName" hidden>
+  <div class="dr-head"><div class="dr-av" id="drAv"></div><div style="min-width:0"><h2 id="drName"></h2><div class="note" id="drTitle"></div></div>
+    <button class="dr-x" id="drClose" aria-label="Yopish">×</button></div>
+  <div class="dr-body" id="drBody"></div>
+</aside>
+
+<script>
+(() => {
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const NS = "http://www.w3.org/2000/svg";
+const PHASES = ["planning", "working", "review", "managing", "done"];
+const PHASE_UZ = { planning: "Reja", working: "Ish", review: "Tekshiruv", managing: "Qaror", done: "Tayyor" };
+const STATUS_UZ = { working: "Ishlayapti", meeting: "Majlisda", reviewing: "Tekshiryapti", idle: "Stolda", break: "Tanaffus", home: "Uyda", fired: "Ketdi" };
+const DAY_UZ = { work: "Ish vaqti", lunch: "Tushlik", gym: "Sport vaqti", off: "Ish vaqtidan tashqari" };
+
+const S = { mode: "demo", agents: [], projects: [], hr: [], events: [], schedule: null, day: "work" };
+
+/* ============================== SAHNA ============================== */
+const scene = $("#scene");
+const ROOMS = [
+  { id: "office", x: 30, y: 30, w: 610, h: 390, floor: "#F2D6AE", label: "Arxitektura bo'limi · Ochiq ofis" },
+  { id: "boss", x: 655, y: 30, w: 250, h: 200, floor: "#E9E1F5", label: "Menejer kabineti" },
+  { id: "meeting", x: 920, y: 30, w: 250, h: 200, floor: "#DDEBF7", label: "Majlis xonasi" },
+  { id: "kitchen", x: 655, y: 245, w: 250, h: 175, floor: "#F7EEDD", label: "Oshxona", tile: true },
+  { id: "ps", x: 920, y: 245, w: 250, h: 175, floor: "#2E3557", label: "PlayStation zonasi", dark: true },
+  { id: "gym", x: 30, y: 470, w: 380, h: 260, floor: "#D4E8DD", label: "Sport zali" },
+  { id: "lounge", x: 425, y: 470, w: 380, h: 260, floor: "#F6DCDC", label: "Dam olish zonasi" },
+  { id: "studio", x: 820, y: 470, w: 190, h: 260, floor: "#D9DCE3", label: "Foto studiya" },
+  { id: "lobby", x: 1022, y: 470, w: 148, h: 260, floor: "#E6E9EE", label: "Kirish" },
+];
+const DESKS = [[115,120],[260,120],[405,120],[550,120],[115,280],[260,280],[405,280],[550,280]];
+const SPOTS = {
+  meeting: [[985,105],[1045,88],[1105,105],[985,190],[1045,205],[1105,190]],
+  kitchen: [[715,345],[765,345],[835,345],[885,345],[740,300],[860,300]],
+  playstation: [[975,385],[1035,392],[1095,385],[1135,360]],
+  lounge: [[520,580],[575,580],[630,580],[700,660],[480,670],[760,560]],
+  gym: [[100,600],[175,600],[270,560],[340,560],[260,680],[340,680]],
+  studio: [[870,650]],
+  home: [[1110,742]], exit: [[1110,742]],
+};
+const BOSS_DESK = [780, 115];
+const CORRIDOR_Y = 445;
+const SKIN = ["#F6C9A0", "#E7B58A", "#D9A074", "#C98B5E", "#F2D3B3"];
+const HAIR = ["#3B2A20", "#1F1A17", "#6B4226", "#2D2522", "#8A5A33"];
+
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function drawScene() {
+  scene.innerHTML = "";
+  el("rect", { x: 0, y: 0, width: 1200, height: 760, fill: "#C9B79C" }, scene);
+  el("rect", { x: 20, y: 20, width: 1160, height: 722, rx: 18, fill: "#EAD9BF" }, scene);
+  // koridor
+  el("rect", { x: 30, y: 425, width: 1140, height: 40, fill: "#F8F0E2" }, scene);
+  for (let x = 50; x < 1170; x += 60) el("rect", { x, y: 443, width: 30, height: 4, rx: 2, fill: "#EADCC4" }, scene);
+  const defs = el("defs", {}, scene);
+  const pat = el("pattern", { id: "tile", width: 24, height: 24, patternUnits: "userSpaceOnUse" }, defs);
+  el("rect", { width: 24, height: 24, fill: "#F7EEDD" }, pat);
+  el("path", { d: "M0 0H24V24", fill: "none", stroke: "#E9DCC4", "stroke-width": 2 }, pat);
+  const wood = el("pattern", { id: "wood", width: 80, height: 20, patternUnits: "userSpaceOnUse" }, defs);
+  el("rect", { width: 80, height: 20, fill: "#F2D6AE" }, wood);
+  el("path", { d: "M0 19.5H80M40 0V20", stroke: "#E6C595", "stroke-width": 1.5 }, wood);
+  const shadow = el("filter", { id: "soft", x: "-20%", y: "-20%", width: "140%", height: "160%" }, defs);
+  el("feDropShadow", { dx: 0, dy: 3, stdDeviation: 3, "flood-color": "#5B3B16", "flood-opacity": .25 }, shadow);
+
+  for (const r of ROOMS) {
+    el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, rx: 14,
+      fill: r.id === "office" ? "url(#wood)" : r.tile ? "url(#tile)" : r.floor, stroke: "#fff", "stroke-width": 5 }, scene);
+    const t = el("text", { x: r.x + 14, y: r.y + 24, "font-family": "Fredoka, Nunito, sans-serif", "font-weight": 600,
+      "font-size": 15, fill: r.dark ? "#C9D3FF" : "#6B5236" }, scene);
+    t.textContent = r.label;
+  }
+  // devor eshiklari (koridorga)
+  for (const x of [300, 780, 1045]) el("rect", { x: x - 30, y: 414, width: 60, height: 12, fill: "#F8F0E2" }, scene);
+  for (const x of [220, 615, 915, 1095]) el("rect", { x: x - 30, y: 464, width: 60, height: 12, fill: "#F8F0E2" }, scene);
+
+  // ochiq ofis stollari
+  DESKS.forEach(([x, y], i) => {
+    const g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: x - 55, y: y - 30, width: 110, height: 50, rx: 10, fill: "#FFFFFF" }, g);
+    el("rect", { x: x - 22, y: y - 26, width: 44, height: 28, rx: 5, fill: "#2C3E5C" }, g);
+    el("rect", { x: x - 18, y: y - 22, width: 36, height: 20, rx: 3, fill: "#6FC7EE", class: "screen", id: "screen" + i }, g);
+    el("rect", { x: x - 4, y: y + 2, width: 8, height: 6, fill: "#2C3E5C" }, g);
+    el("rect", { x: x + 28, y: y - 18, width: 16, height: 22, rx: 3, fill: "#F4E3C3" }, g); // chizma rulonlari
+    el("circle", { cx: x - 40, cy: y - 12, r: 7, fill: "#7CC08B" }, g); // gul
+    el("rect", { x: x - 22, y: y + 32, width: 44, height: 30, rx: 12, fill: "#4D5D7A" }, g); // stul
+  });
+  // menejer stoli
+  { const [x, y] = BOSS_DESK, g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: x - 75, y: y - 30, width: 150, height: 56, rx: 12, fill: "#8B5E3C" }, g);
+    el("rect", { x: x - 25, y: y - 26, width: 50, height: 30, rx: 5, fill: "#2C3E5C" }, g);
+    el("rect", { x: x - 21, y: y - 22, width: 42, height: 22, rx: 3, fill: "#6FC7EE", id: "screenBoss" }, g);
+    el("rect", { x: x - 24, y: y + 38, width: 48, height: 32, rx: 12, fill: "#3B2F4F" }, g);
+    el("rect", { x: 850, y: 60, width: 40, height: 60, rx: 6, fill: "#C9B6E8" }, g); // kitob javoni
+  }
+  // majlis stoli
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    el("ellipse", { cx: 1045, cy: 148, rx: 80, ry: 38, fill: "#FFFFFF" }, g);
+    el("rect", { x: 1010, y: 140, width: 70, height: 14, rx: 3, fill: "#F4E3C3" }, g);
+    el("rect", { x: 935, y: 50, width: 6, height: 70, fill: "#9BB4CF" }, g);
+    el("rect", { x: 941, y: 50, width: 80, height: 40, rx: 4, fill: "#FFFFFF", stroke: "#9BB4CF" }, g); // doska
+    el("path", { d: "M950 80l15-15 15 10 20-18", stroke: "#F4A73B", "stroke-width": 3, fill: "none" }, g);
+  }
+  // oshxona
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: 665, y: 255, width: 230, height: 28, rx: 6, fill: "#B9C7D6" }, g);
+    el("rect", { x: 670, y: 258, width: 30, height: 22, rx: 4, fill: "#5D6B82" }, g); // qahva apparati
+    el("rect", { x: 860, y: 252, width: 32, height: 46, rx: 6, fill: "#E8EEF4" }, g); // muzlatkich
+    el("circle", { cx: 740, cy: 360, r: 26, fill: "#FFFFFF" }, g);
+    el("circle", { cx: 860, cy: 360, r: 26, fill: "#FFFFFF" }, g);
+    el("circle", { cx: 740, cy: 360, r: 8, fill: "#F4A73B" }, g);
+    el("circle", { cx: 860, cy: 360, r: 8, fill: "#E86AA6" }, g);
+  }
+  // PlayStation
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: 980, y: 270, width: 130, height: 60, rx: 6, fill: "#11152B" }, g);
+    el("rect", { x: 986, y: 276, width: 118, height: 48, rx: 3, fill: "#4D7CFE", class: "screen-on" }, g);
+    el("path", { d: "M1010 310l20-18 15 10 25-14 20 22z", fill: "#FFD166", opacity: .8 }, g);
+    el("rect", { x: 1015, y: 334, width: 60, height: 10, rx: 3, fill: "#0B0E1E" }, g);
+    [[975, 395, "#E86AA6"], [1035, 402, "#47B881"], [1095, 395, "#FFB300"]].forEach(([cx, cy, c]) =>
+      el("ellipse", { cx, cy, rx: 26, ry: 16, fill: c }, g));
+  }
+  // sport zali
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    [[70, 520], [145, 520]].forEach(([x, y]) => { el("rect", { x, y, width: 56, height: 100, rx: 10, fill: "#4D5D7A" }, g);
+      el("rect", { x: x + 6, y: y + 20, width: 44, height: 74, rx: 6, fill: "#2C3546" }, g); }); // yugurish yo'lakchalari
+    el("rect", { x: 245, y: 510, width: 130, height: 12, rx: 6, fill: "#5D6B82" }, g); // shtanga
+    el("rect", { x: 240, y: 500, width: 14, height: 32, rx: 4, fill: "#D3504A" }, g);
+    el("rect", { x: 366, y: 500, width: 14, height: 32, rx: 4, fill: "#D3504A" }, g);
+    el("rect", { x: 230, y: 650, width: 150, height: 56, rx: 10, fill: "#8FD3B0" }, g); // gilam
+    el("circle", { cx: 70, cy: 690, r: 22, fill: "#F4A73B" }, g); // fitbol
+  }
+  // dam olish zonasi
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: 485, y: 520, width: 180, height: 50, rx: 18, fill: "#E86A6A" }, g);
+    el("rect", { x: 485, y: 510, width: 180, height: 22, rx: 11, fill: "#D25555" }, g);
+    el("ellipse", { cx: 575, cy: 630, rx: 60, ry: 26, fill: "#FFFFFF" }, g);
+    el("circle", { cx: 455, cy: 520, r: 18, fill: "#7CC08B" }, g);
+    el("circle", { cx: 780, cy: 700, r: 20, fill: "#7CC08B" }, g);
+    el("rect", { x: 680, y: 620, width: 50, height: 50, rx: 14, fill: "#F4A73B" }, g);
+    el("rect", { x: 450, y: 640, width: 50, height: 50, rx: 14, fill: "#5B8DEF" }, g);
+  }
+  // qabulxona
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: 1036, y: 520, width: 120, height: 36, rx: 12, fill: "#FFFFFF" }, g);
+    const t = el("text", { x: 1096, y: 543, "text-anchor": "middle", "font-family": "Fredoka, sans-serif", "font-size": 14, "font-weight": 600, fill: "#C9781A" }, g);
+    t.textContent = "AI KORXONA";
+    el("rect", { x: 1070, y: 728, width: 80, height: 14, rx: 4, fill: "#8B5E3C" }, g);
+    const t2 = el("text", { x: 1110, y: 718, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-size": 12, "font-weight": 800, fill: "#5D6B82" }, g);
+    t2.textContent = "CHIQISH";
+    el("circle", { cx: 1150, cy: 600, r: 16, fill: "#7CC08B" }, g);
+  }
+  // foto studiya (Lola)
+  { const g = el("g", { filter: "url(#soft)" }, scene);
+    el("rect", { x: 900, y: 505, width: 96, height: 120, rx: 6, fill: "#9AA1AD" }, g); // kulrang fon (seamless)
+    el("path", { d: "M900 625 Q948 650 996 625 L996 640 L900 640z", fill: "#8E95A2" }, g);
+    el("rect", { x: 846, y: 520, width: 6, height: 90, fill: "#5D6B82" }, g); // softboks tayanchi
+    el("path", { d: "M826 500 L872 500 L862 540 L836 540z", fill: "#FFFFFF", stroke: "#C9D1DC" }, g);
+    el("rect", { x: 835, y: 540, width: 28, height: 4, fill: "#FFF6D6", class: "flash" }, g);
+    el("path", { d: "M940 680 L948 655 L956 680", stroke: "#3A4256", "stroke-width": 3, fill: "none" }, g); // shtativ
+    el("rect", { x: 936, y: 640, width: 26, height: 18, rx: 4, fill: "#23324A" }, g); // kamera
+    el("circle", { cx: 949, cy: 649, r: 5, fill: "#6FC7EE" }, g);
+    el("rect", { x: 832, y: 690, width: 50, height: 30, rx: 5, fill: "#2C3E5C" }, g); // monitor
+    el("rect", { x: 836, y: 694, width: 42, height: 22, rx: 3, fill: "#E8A3C4", id: "screenLola" }, g);
+  }
+  scene.appendChild(charLayer);
+}
+const charLayer = document.createElementNS(NS, "g");
+
+/* ---------- Personajlar ---------- */
+const sprites = new Map();
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
+
+function makeSprite(a) {
+  const h = hash(a.id + a.name), lola = a.role === "photographer";
+  const skin = lola ? "#F6D2B8" : SKIN[h % 5], hair = lola ? "#4A2E1F" : HAIR[(h >> 3) % 5], style = lola ? 2 : (h >> 5) % 4;
+  const g = el("g", { class: "char", "data-id": a.id, tabindex: 0 }, charLayer);
+  el("ellipse", { cx: 0, cy: 2, rx: 17, ry: 5, fill: "#000", opacity: .14 }, g);
+  const bob = el("g", { class: "bob" }, g);
+  const body = el("g", {}, bob);
+  el("rect", { x: -9, y: -12, width: 7, height: 13, rx: 3, fill: "#3A4256" }, body);
+  el("rect", { x: 2, y: -12, width: 7, height: 13, rx: 3, fill: "#3A4256" }, body);
+  el("path", { d: "M-15 -14 Q-16 -40 0 -42 Q16 -40 15 -14 Q0 -8 -15 -14z", fill: lola ? "#EBA6C2" : a.color }, body);
+  if (lola) { el("path", { d: "M-6 -41 L0 -16 L6 -41 Q0 -43 -6 -41z", fill: "#FFFFFF" }, body); // oq futbolka
+    el("path", { d: "M-15 -14 Q-16 -40 -6 -41 L-3 -14z M15 -14 Q16 -40 6 -41 L3 -14z", fill: "#E594B5", opacity: .5 }, body); } // kardigan to'qimasi
+  const hand = el("g", { class: "hand" }, body);
+  el("circle", { cx: -15, cy: -22, r: 4.5, fill: skin }, hand);
+  el("circle", { cx: 15, cy: -22, r: 4.5, fill: skin }, hand);
+  el("circle", { cx: 0, cy: -58, r: 17, fill: skin }, body);
+  if (style === 0) el("path", { d: "M-17 -60 Q-16 -79 0 -78 Q17 -79 17 -60 Q8 -70 -17 -60z", fill: hair }, body);
+  if (style === 1) { el("path", { d: "M-17 -58 Q-18 -78 0 -77 Q18 -78 17 -58 Q0 -68 -17 -58z", fill: hair }, body); el("circle", { cx: 0, cy: -79, r: 7, fill: hair }, body); }
+  if (style === 2 && !lola) el("path", { d: "M-18 -44 Q-22 -80 0 -78 Q22 -80 18 -44 L14 -56 Q0 -70 -14 -56z", fill: hair }, body);
+  if (lola) { el("path", { d: "M-19 -30 Q-24 -80 0 -78 Q24 -80 19 -30 Q17 -26 14 -32 L14 -58 Q2 -70 -10 -62 Q-13 -58 -14 -52 L-14 -32 Q-17 -26 -19 -30z", fill: hair }, body);
+    el("path", { d: "M-15 -60 Q-4 -76 12 -66 Q2 -66 -8 -58z", fill: "#5C3A28" }, body); } // yon chakka
+  if (style === 3) el("path", { d: "M-17 -62 L-12 -78 L-5 -70 L0 -80 L5 -70 L12 -78 L17 -62 Q0 -70 -17 -62z", fill: hair }, body);
+  el("ellipse", { cx: -6, cy: -57, rx: 4.2, ry: 5, fill: "#fff" }, body);
+  el("ellipse", { cx: 6, cy: -57, rx: 4.2, ry: 5, fill: "#fff" }, body);
+  const pupils = el("g", {}, body);
+  el("circle", { cx: -5.5, cy: -56, r: 2.4, fill: "#23324A" }, pupils);
+  el("circle", { cx: 6.5, cy: -56, r: 2.4, fill: "#23324A" }, pupils);
+  const lids = el("g", { class: "lids" }, body);
+  el("ellipse", { cx: -6, cy: -57, rx: 4.6, ry: 5.4, fill: skin }, lids);
+  el("ellipse", { cx: 6, cy: -57, rx: 4.6, ry: 5.4, fill: skin }, lids);
+  el("ellipse", { cx: -10, cy: -50, rx: 3, ry: 1.8, fill: "#F28B82", opacity: .45 }, body);
+  el("ellipse", { cx: 10, cy: -50, rx: 3, ry: 1.8, fill: "#F28B82", opacity: .45 }, body);
+  el("path", { d: "M-4 -48 Q0 -45 4 -48", stroke: "#8A4B3A", "stroke-width": 1.6, fill: "none", "stroke-linecap": "round" }, body);
+  if (a.role === "manager") el("path", { d: "M-3 -40 L0 -26 L3 -40z", fill: "#D3504A" }, body); // galstuk
+  if (a.role === "photographer") { el("rect", { x: -11, y: -32, width: 22, height: 14, rx: 3, fill: "#23324A" }, hand);
+    el("circle", { cx: 0, cy: -25, r: 4.5, fill: "#6FC7EE", stroke: "#fff", "stroke-width": 1.5 }, hand);
+    el("path", { d: "M-12 -40 Q0 -30 12 -40", stroke: "#23324A", "stroke-width": 1.5, fill: "none" }, body); } // kamera tasmasi
+  if (a.role === "analyst") { el("circle", { cx: -6, cy: -57, r: 6, fill: "none", stroke: "#23324A", "stroke-width": 1.5 }, body);
+    el("circle", { cx: 6, cy: -57, r: 6, fill: "none", stroke: "#23324A", "stroke-width": 1.5 }, body); }
+  // ism
+  const tag = el("g", {}, g);
+  el("rect", { x: -26, y: 6, width: 52, height: 16, rx: 8, fill: "#fff", opacity: .92 }, tag);
+  const nm = el("text", { x: 0, y: 18, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-size": 11, "font-weight": 800, fill: "#23324A" }, tag);
+  nm.textContent = a.name;
+  // holat pufakchasi
+  const bub = el("g", { transform: "translate(0,-104)" }, g);
+  const br = el("rect", { y: -13, height: 24, rx: 12, fill: "#fff", stroke: a.color, "stroke-width": 2 }, bub);
+  el("path", { d: "M-5 10 L0 17 L5 10z", fill: "#fff" }, bub);
+  const bt = el("text", { y: 4, "text-anchor": "middle", "font-family": "Nunito, sans-serif", "font-size": 11.5, "font-weight": 700, fill: "#23324A" }, bub);
+  const sp = { g, bt, br, bub, lvl: 0, pupils, x: 1110, y: 742, path: [], zone: null, slotKey: null, face: 1 };
+  g.addEventListener("pointerenter", (e) => showTip(e, a.id));
+  g.addEventListener("pointerleave", hideTip);
+  g.addEventListener("click", () => selectAgent(a.id));
+  sprites.set(a.id, sp);
+  return sp;
+}
+
+function shortText(s, n = 30) { s = String(s || ""); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+
+function slotFor(a) {
+  const zone = a.zone || "desk";
+  if (zone === "desk") {
+    if (a.role === "manager") return BOSS_DESK.map((v, i) => v + (i ? 52 : 0));
+    const ds = S.agents.filter((x) => x.role !== "manager");
+    const i = Math.max(0, ds.findIndex((x) => x.id === a.id)) % DESKS.length;
+    return [DESKS[i][0], DESKS[i][1] + 50];
+  }
+  if (zone === "meeting" && a.role === "manager") return SPOTS.meeting[1];
+  const list = SPOTS[zone] || SPOTS.lounge;
+  const peers = S.agents.filter((x) => (x.zone || "desk") === zone && x.id !== a.id && !(zone === "meeting" && x.role === "manager"));
+  const taken = new Set(peers.map((p) => sprites.get(p.id)?.slotKey));
+  for (let i = 0; i < list.length; i++) if (!taken.has(zone + i)) return Object.assign([...list[i]], { key: zone + i });
+  return list[hash(a.id) % list.length];
+}
+
+function roomOf(x, y) {
+  return ROOMS.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h + 30)?.id;
+}
+function routeTo(sp, tx, ty) {
+  const path = [];
+  if (roomOf(sp.x, sp.y) !== roomOf(tx, ty)) {
+    path.push([sp.x, CORRIDOR_Y]);
+    path.push([tx, CORRIDOR_Y]);
+  }
+  path.push([tx, ty]);
+  sp.path = path;
+}
+
+function syncSprite(a) {
+  let sp = sprites.get(a.id) || makeSprite(a);
+  const label = (a.status === "home" ? "Uyda 🏠" : a.activity) || STATUS_UZ[a.status] || "";
+  sp.bt.textContent = shortText(label);
+  const w = Math.min(230, sp.bt.textContent.length * 6.3 + 22);
+  sp.br.setAttribute("x", -w / 2); sp.br.setAttribute("width", w);
+  if (sp.zone !== a.zone || sp.status !== a.status) {
+    const t = slotFor(a);
+    sp.slotKey = t.key || null;
+    routeTo(sp, t[0], t[1]);
+    sp.zone = a.zone; sp.status = a.status;
+  }
+  const busy = { working: "working", reviewing: "reviewing" }[a.status];
+  sp.g.setAttribute("class", ["char", busy || "", a.zone === "gym" ? "gym" : "", a.zone === "playstation" ? "play" : "",
+    sp.path.length ? "walking" : "", (a.status === "home" && !sp.path.length) ? "home" : "",
+    (a.status === "fired" && !sp.path.length) ? "fired" : ""].join(" ").trim());
+  // stol ekrani
+  if (a.role !== "manager") {
+    const ds = S.agents.filter((x) => x.role !== "manager");
+    const i = ds.findIndex((x) => x.id === a.id) % DESKS.length;
+    const scr = document.getElementById("screen" + i);
+    if (scr) scr.setAttribute("class", a.status === "working" || a.status === "reviewing" ? "screen-on" : "");
+  } else if (a.role === "photographer") {
+    const scr = document.getElementById("screenLola");
+    if (scr) scr.setAttribute("class", a.status === "working" ? "screen-on" : "");
+  } else {
+    const scr = document.getElementById("screenBoss");
+    if (scr) scr.setAttribute("class", a.status === "meeting" ? "screen-on" : "");
+  }
+}
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  for (const [id, sp] of sprites) {
+    if (sp.path.length) {
+      const [tx, ty] = sp.path[0];
+      const dx = tx - sp.x, dy = ty - sp.y, d = Math.hypot(dx, dy), step = 150 * dt;
+      if (Math.abs(dx) > 1) sp.face = dx > 0 ? 1 : -1;
+      if (d <= step) { sp.x = tx; sp.y = ty; sp.path.shift();
+        if (!sp.path.length) { const a = findAgent(id); if (a) syncSprite(a); } }
+      else { sp.x += dx / d * step; sp.y += dy / d * step; }
+    }
+    sp.g.setAttribute("transform", `translate(${sp.x.toFixed(1)},${sp.y.toFixed(1)})`);
+    sp.pupils.setAttribute("transform", `translate(${sp.face * 1},0)`);
+  }
+  // chuqurlik: pastdagilar oldinda
+  const arr = [...sprites.values()].sort((a, b) => a.y - b.y);
+  arr.forEach((sp) => charLayer.appendChild(sp.g));
+  // pufakchalar bir-birini yopmasin: yaqin qo'shnilarnikini yuqoriroq ko'taramiz
+  const placed = [];
+  [...arr].sort((a, b) => a.x - b.x).forEach((sp) => {
+    const w = +sp.br.getAttribute("width") || 80; let lvl = 0;
+    while (placed.some((o) => o.lvl === lvl && Math.abs(o.x - sp.x) < (o.w + w) / 2 + 4 && Math.abs(o.y - sp.y) < 70)) lvl++;
+    placed.push({ x: sp.x, y: sp.y, w, lvl });
+    if (sp.lvl !== lvl) { sp.lvl = lvl; sp.bub.setAttribute("transform", `translate(0,${-104 - 27 * lvl})`); }
+  });
+  requestAnimationFrame(tick);
+}
+
+const tip = $("#tip");
+function showTip(e, id) {
+  const a = findAgent(id); if (!a) return;
+  tip.innerHTML = `<b>${esc(a.name)}</b> — ${esc(a.title)}<br>${esc(STATUS_UZ[a.status] || a.status)}: ${esc(a.activity)}<br>Reyting: ${Math.round(a.rating)} · Bajargan: ${a.tasks_done}`;
+  tip.hidden = false;
+  const r = e.target.getBoundingClientRect();
+  tip.style.left = Math.min(window.innerWidth - 270, r.left) + "px";
+  tip.style.top = Math.max(8, r.top - 90) + "px";
+}
+function hideTip() { tip.hidden = true; }
+function findAgent(id) { return S.agents.find((x) => x.id === id) || SOLO.find((x) => x.id === id); }
+function selectAgent(id) { hideTip(); openAgent(id); }
+
+/* ============================== PANELLAR ============================== */
+function setTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === name));
+  document.querySelectorAll("[data-panel]").forEach((p) => p.hidden = p.dataset.panel !== name);
+  try { localStorage.setItem("aik-tab", name); } catch (e) {}
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+function renderAgents() {
+  $("#agents").innerHTML = S.agents.map((a) => `
+    <div class="agent" data-id="${a.id}" role="button" tabindex="0" aria-label="${esc(a.name)} — buyruq berish va ishini tekshirish">
+      <div class="nm"><span class="sw" style="background:${esc(a.color)}"></span>${esc(a.name)}
+        <span class="pill st-${esc(a.status)}" style="margin-left:auto">${esc(STATUS_UZ[a.status] || a.status)}</span></div>
+      <div class="ttl">${esc(a.title)}${a.specialization ? " · " + esc(a.specialization) : ""}</div>
+      <div class="act">${esc(a.activity || "—")}</div>
+      <div class="meter" title="Reyting ${Math.round(a.rating)}"><i style="width:${Math.round(a.rating)}%;background:${a.rating < 70 ? "var(--bad)" : a.rating < 80 ? "var(--warn)" : "var(--ok)"}"></i></div>
+      <div class="ttl">Reyting ${Math.round(a.rating)} · bajargan ${a.tasks_done} · ogohlantirish ${a.strikes}</div>
+    </div>`).join("");
+  document.querySelectorAll(".agent").forEach((c) => c.addEventListener("click", () => {
+    const sp = sprites.get(c.dataset.id);
+    if (sp) sp.g.querySelector(".bob").animate([{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }, { transform: "translateY(0)" }], { duration: 500 });
+    openAgent(c.dataset.id);
+  }));
+}
+
+async function renderProjects() {
+  if (!S.projects.length) { $("#projects").innerHTML = `<div class="empty">Hali loyiha yo'q. Chap tomondagi formadan menejerga topshiriq yuboring.</div>`; return; }
+  const parts = [];
+  for (const p of S.projects) {
+    const tasks = p.tasks || (S.mode === "live" ? (await api(`/api/projects/${p.id}`)).tasks : []);
+    const idx = PHASES.indexOf(p.phase);
+    parts.push(`<div class="proj">
+      <div class="nm" style="display:flex;justify-content:space-between;gap:8px;font-weight:800"><span>${esc(p.title)}</span><span class="note">sikl ${p.cycles}</span></div>
+      <div class="phases">${PHASES.map((ph, i) => `<span class="${i < idx ? "past" : i === idx ? "on" : ""}">${PHASE_UZ[ph]}</span>`).join("")}</div>
+      <div class="tasks">${(tasks || []).map((t) => `<div><span>${esc(t.title)} — <i>${esc(t.agent_name || "ijrochisiz")}</i></span><b>${t.score != null ? Math.round(t.score) + "/100" : esc(TASK_UZ[t.status] || t.status)}</b></div>`).join("")}</div>
+      ${p.final_report ? `<div class="report">${esc(p.final_report)}</div>` : ""}
+    </div>`);
+  }
+  $("#projects").innerHTML = parts.join("");
+}
+const TASK_UZ = { assigned: "berildi", revision: "qayta ishlash", delivered: "topshirildi", reviewed: "tekshirildi", accepted: "qabul", unassigned: "ijrochisiz" };
+
+function renderHR() {
+  const b = $("#hrBadge"); b.textContent = S.hr.length; b.hidden = !S.hr.length;
+  if (!S.hr.length) { $("#hr").innerHTML = `<div class="empty">Kutilayotgan so'rov yo'q. Menejer xodim olish yoki bo'shatishni taklif qilsa, shu yerda sizning qaroringizni kutadi.</div>`; return; }
+  $("#hr").innerHTML = S.hr.map((r) => {
+    const ag = S.agents.find((a) => a.id === r.agent_id);
+    const head = r.kind === "hire" ? `Ishga olish: <b>${esc(ROLE_UZ[r.role] || r.role)}</b>${r.specialization ? " · " + esc(r.specialization) : ""}` : `Ishdan bo'shatish: <b>${esc(ag ? ag.name + " — " + ag.title : r.agent_id)}</b>`;
+    return `<div class="hr"><div>${head}</div><div class="note">Menejer sababi: ${esc(r.reason)}</div>
+      <div class="row"><button class="ok sm" data-hr="${r.id}" data-ok="1">Tasdiqlash</button><button class="no sm" data-hr="${r.id}" data-ok="0">Rad etish</button></div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-hr]").forEach((btn) => btn.addEventListener("click", () => decideHR(btn.dataset.hr, btn.dataset.ok === "1")));
+}
+const ROLE_UZ = { mep: "Muhandislik tarmoqlari (OV/VK/EL)", landscape: "Landshaft dizayner", visualizer: "3D vizualizator", architect: "Konsept arxitektor",
+  interior: "Interyer dizayner", estimator: "Smeta mutaxassisi", drafter: "Chizmachi", structural: "Konstruktor", analyst: "Analitik" };
+
+function renderLog() {
+  $("#log").innerHTML = S.events.slice(0, 80).map((e) => `<div><time>${new Date(e.ts * 1000).toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })}</time><span>${esc(e.message)}</span></div>`).join("") || `<div class="empty">Jurnal bo'sh.</div>`;
+}
+
+const DAYS = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+function renderSchedule() {
+  const s = S.schedule; if (!s) return;
+  $("#sStart").value = s.work_start; $("#sEnd").value = s.work_end;
+  $("#sL1").value = s.lunch?.[0] || ""; $("#sL2").value = s.lunch?.[1] || "";
+  $("#sG1").value = s.gym?.[0] || ""; $("#sG2").value = s.gym?.[1] || "";
+  $("#sCycle").value = s.cycle_minutes; $("#sAlways").value = s.always_on ? "1" : "0";
+  $("#sDays").innerHTML = DAYS.map((d, i) => `<label for="d${i}"><input type="checkbox" id="d${i}" ${s.work_days.includes(i + 1) ? "checked" : ""}>${d}</label>`).join("");
+}
+
+function renderHeader() {
+  const real = S.mode === "live" && S.serverMode === "live";
+  $("#modeText").textContent = real ? "Jonli · Claude API" : S.mode === "live" ? "Server · demo agentlar" : "Demo rejim";
+  $("#modeChip").classList.toggle("demo", !real);
+  $("#dayChip").textContent = DAY_UZ[S.day] || S.day;
+}
+function renderAll() { renderHeader(); renderAgents(); renderProjects(); renderHR(); renderLog(); S.agents.forEach(syncSprite); }
+
+setInterval(() => { $("#clock").textContent = new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }); }, 1000);
+
+/* ============================== JONLI REJIM (backend) ============================== */
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function loadLive() {
+  const st = await api("/api/state");
+  Object.assign(S, { mode: "live", serverMode: st.mode, agents: st.agents, projects: st.projects, hr: st.hr, events: st.events, schedule: st.schedule, day: st.day_state });
+  $("#teamName").textContent = st.team.name + " · 1-otdel";
+  renderAll(); renderSchedule();
+}
+function connectWS() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.type === "agent") {
+      const i = S.agents.findIndex((a) => a.id === msg.agent.id);
+      if (!msg.agent.employed && msg.agent.status !== "fired") { if (i >= 0) S.agents.splice(i, 1); }
+      else if (i >= 0) S.agents[i] = msg.agent; else S.agents.push(msg.agent);
+      syncSprite(msg.agent); renderAgents();
+      if (DR.id === msg.agent.id) refreshDrawer();
+    } else if (msg.type === "event") { S.events.unshift(msg); renderLog(); if (DR.id && msg.agent_id === DR.id) refreshDrawer(); }
+    else if (msg.type === "projects_changed" || msg.type === "hr_changed") { loadLive(); refreshDrawer(); }
+  };
+  ws.onclose = () => setTimeout(connectWS, 3000);
+}
+
+/* ============================== DEMO REJIM (brauzer ichida simulyatsiya) ============================== */
+const D = { tick: 0, lunchUntil: 0, nextLunch: 0 };
+function demoAgent(id, name, role, title, color, rating = 82) {
+  return { id, name, role, title, color, specialization: "", rating, strikes: 0, tasks_done: 0, employed: 1, status: "idle", activity: "Ish kunini boshlamoqda", zone: "desk" };
+}
+function demoInit() {
+  S.mode = "demo";
+  S.agents = [
+    demoAgent("ag_m", "Bekzod", "manager", "Bosh arxitektor — Bo'lim menejeri", "#E8A33D", 90),
+    demoAgent("ag_an", "Malika", "analyst", "Sifat va normalar analitigi", "#5B8DEF", 88),
+    demoAgent("ag_ar", "Jasur", "architect", "Konsept arxitektor", "#47B881"),
+    demoAgent("ag_in", "Dilnoza", "interior", "Interyer dizayner", "#E86AA6"),
+    demoAgent("ag_es", "Sardor", "estimator", "Smeta mutaxassisi", "#9B6BDF", 72),
+    demoAgent("ag_dr", "Aziza", "drafter", "Chizmachi (AR bo'limi)", "#F06B4F"),
+    demoAgent("ag_st", "Otabek", "structural", "Konstruktor muhandis (KJ)", "#3FB6C6"),
+  ];
+  S.schedule = { work_start: "09:00", work_end: "18:00", lunch: ["13:00", "14:00"], gym: ["17:00", "17:30"], cycle_minutes: 30, always_on: false, work_days: [1, 2, 3, 4, 5, 6] };
+  S.events = []; S.hr = []; S.projects = [];
+  D.nextLunch = Date.now() + 95000;
+  demoLog("Demo rejim: ofis brauzerda simulyatsiya qilinmoqda. Haqiqiy ish uchun serverni ishga tushiring.");
+  demoCommand("Ikki qavatli turar-joy uyi, Toshkent", "6 sotix, 4 yotoqxona, garaj. Konsept, interyer, chizmalar, smeta.", "120 000 $");
+  renderAll(); renderSchedule();
+  setInterval(demoAmbient, 4000);
+  setInterval(demoCycle, 7000);
+}
+function demoLog(message, agent_id = null) { S.events.unshift({ ts: Date.now() / 1000, message, agent_id }); renderLog(); }
+function setA(id, status, activity, zone) {
+  const a = S.agents.find((x) => x.id === id); if (!a) return;
+  Object.assign(a, { status, activity }); if (zone) a.zone = zone;
+  syncSprite(a); renderAgents();
+}
+const DEMO_TASKS = {
+  architect: "Hajmiy-rejaviy yechim", interior: "Interyer konsepsiyasi", drafter: "Qavat rejalari (AR-1…AR-6)",
+  structural: "Konstruktiv sxema, seysmiklik 8 ball", estimator: "Dastlabki smeta", mep: "Isitish va suv ta'minoti sxemasi",
+  landscape: "Hovli obodonlashtirish", visualizer: "Fasad renderlari uchun sahna",
+};
+function demoCommand(title, brief, budget) {
+  S.projects.unshift({ id: "p" + Date.now(), title, brief, budget, phase: "planning", cycles: 0, tasks: [], final_report: null });
+  demoLog(`Egadan yangi topshiriq: ${title}`);
+  renderProjects();
+}
+function demoCycle() {
+  if (S.day !== "work") return;
+  const p = S.projects.find((x) => x.phase !== "done"); if (!p) return;
+  p.cycles++;
+  const mgr = S.agents.find((a) => a.role === "manager"), an = S.agents.find((a) => a.role === "analyst");
+  const workers = S.agents.filter((a) => !["manager", "analyst"].includes(a.role) && a.status !== "fired");
+  if (p.phase === "planning") {
+    setA(mgr.id, "meeting", `Rejalashtirmoqda: ${shortText(p.title, 18)}`, "meeting");
+    workers.slice(0, 3).forEach((w) => setA(w.id, "meeting", "Majlisda: vazifa olmoqda", "meeting"));
+    setTimeout(() => {
+      workers.forEach((w) => { if (DEMO_TASKS[w.role]) { p.tasks.push({ id: "t" + Math.random(), title: DEMO_TASKS[w.role], agent_id: w.id, agent_name: w.name, status: "assigned", score: null, revisions: 0 });
+        demoLog(`Menejer → ${w.name}: «${DEMO_TASKS[w.role]}»`); } });
+      workers.forEach((w) => setA(w.id, "idle", "Vazifani o'qimoqda", "desk"));
+      if (!S.agents.some((a) => a.role === "mep") && !S.hr.some((r) => r.role === "mep")) {
+        S.hr.push({ id: "hr1", kind: "hire", role: "mep", specialization: "isitish, ventilyatsiya", reason: "Uy uchun isitish, suv va elektr sxemalari kerak — jamoada bu mutaxassis yo'q." });
+        demoLog("HR taklifi egaga yuborildi: muhandislik tarmoqlari mutaxassisi"); renderHR();
+      }
+      p.phase = "working"; setA(mgr.id, "idle", "Jamoani kuzatmoqda", "desk"); renderProjects();
+    }, 5000);
+  } else if (p.phase === "working") {
+    const todo = p.tasks.filter((t) => ["assigned", "revision"].includes(t.status));
+    todo.forEach((t) => setA(t.agent_id, "working", `Ishlamoqda: ${t.title}`, "desk"));
+    setTimeout(() => {
+      todo.forEach((t) => { t.status = "delivered"; const w = S.agents.find((a) => a.id === t.agent_id);
+        if (w) { setA(w.id, "idle", "Navbatdagi vazifani kutmoqda", "desk"); demoLog(`${w.name} topshirdi: «${t.title}»`); } });
+      p.phase = "review"; renderProjects();
+    }, 5500);
+  } else if (p.phase === "review") {
+    const del = p.tasks.filter((t) => t.status === "delivered");
+    setA(an.id, "reviewing", "ShNQ bo'yicha tekshirmoqda", "desk");
+    setTimeout(() => {
+      del.forEach((t) => { const w = S.agents.find((a) => a.id === t.agent_id);
+        const base = w ? w.rating : 80; t.score = Math.max(40, Math.min(99, Math.round(base + (Math.random() * 30 - 12))));
+        t.status = "reviewed";
+        if (w) { w.rating = w.rating * .7 + t.score * .3; w.strikes = t.score < 75 ? w.strikes + 1 : 0; }
+        demoLog(`Malika: «${t.title}» — ${t.score}/100`); });
+      setA(an.id, "idle", "Navbatdagi ishni kutmoqda", "desk"); p.phase = "managing"; renderProjects();
+    }, 5000);
+  } else if (p.phase === "managing") {
+    setA(mgr.id, "meeting", "Natijalarni tekshirmoqda", "meeting");
+    setTimeout(() => {
+      p.tasks.filter((t) => t.status === "reviewed").forEach((t) => {
+        if (t.score >= 75 || t.revisions >= 3) { t.status = "accepted"; const w = S.agents.find((a) => a.id === t.agent_id); if (w) w.tasks_done++; demoLog(`Qabul qilindi: «${t.title}»`); }
+        else { t.status = "revision"; t.revisions++; t.score = null; demoLog(`Qayta ishlashga: «${t.title}» — kamchiliklarni tuzatish`); }
+      });
+      S.agents.forEach((w) => { if (w.strikes >= 2 && !S.hr.some((r) => r.agent_id === w.id)) {
+        S.hr.push({ id: "hr" + w.id, kind: "fire", agent_id: w.id, reason: `${w.name} ketma-ket ${w.strikes} marta sifat chegarasidan o'tolmadi.` });
+        demoLog(`HR taklifi: ${w.name}ni ishdan bo'shatish (sizning ruxsatingiz kerak)`); renderHR(); } });
+      if (p.tasks.every((t) => t.status === "accepted")) {
+        p.phase = "done"; p.final_report = `Yakuniy hisobot: ${p.title}\n\n• Konsept, interyer, AR chizmalar, konstruktiv sxema va smeta tayyor.\n• Barcha bo'limlar analitik tekshiruvidan o'tdi.\n• Keyingi qadam: litsenziyali arxitektor ekspertizasi.`;
+        demoLog(`✅ Loyiha yakunlandi: ${p.title}`);
+      } else p.phase = "working";
+      setA(mgr.id, "idle", "Jamoani kuzatmoqda", "desk"); renderAgents(); renderProjects();
+    }, 4500);
+  }
+}
+const IDLE = [["desk", "Hujjatlarni ko'zdan kechirmoqda", 40], ["kitchen", "Qahva ichmoqda ☕", 15], ["lounge", "Divanda dam olmoqda 🛋️", 15],
+  ["playstation", "PlayStation o'ynamoqda 🎮", 15], ["gym", "Sport zalida 🏋️", 15]];
+function pick() { let r = Math.random() * 100; for (const it of IDLE) { if ((r -= it[2]) < 0) return it; } return IDLE[0]; }
+function demoAmbient() {
+  const now = Date.now();
+  if (now > D.nextLunch && !D.lunchUntil) { D.lunchUntil = now + 22000; S.day = "lunch"; demoLog("13:00 — tushlik vaqti, hamma oshxonaga 🍲"); renderHeader(); }
+  if (D.lunchUntil && now > D.lunchUntil) { D.lunchUntil = 0; D.nextLunch = now + 150000; S.day = "work"; demoLog("Tushlik tugadi, ishga qaytildi"); renderHeader(); }
+  S.agents.forEach((a) => {
+    if (["working", "meeting", "reviewing", "fired"].includes(a.status)) return;
+    if (S.day === "lunch") { if (a.zone !== "kitchen") setA(a.id, "break", "Tushlik qilmoqda 🍲", "kitchen"); return; }
+    if (Math.random() < .35) { const [z, t] = pick(); setA(a.id, z === "desk" ? "idle" : "break", t, z); }
+  });
+}
+function demoDecideHR(id, ok) {
+  const r = S.hr.find((x) => x.id === id); S.hr = S.hr.filter((x) => x.id !== id);
+  if (!ok) demoLog("Ega HR taklifini rad etdi.");
+  else if (r.kind === "hire") {
+    const name = ["Nodir", "Kamola", "Shoxrux", "Gulnoza"].find((n) => !S.agents.some((a) => a.name === n)) || "Yangi xodim";
+    const a = demoAgent("ag_" + Date.now(), name, r.role, ROLE_UZ[r.role] || r.role, "#8C9BAB", 80);
+    a.zone = "home"; a.status = "idle"; a.activity = "Birinchi ish kuni! 🎉";
+    S.agents.push(a); syncSprite(a); setTimeout(() => setA(a.id, "idle", "Birinchi ish kuni! 🎉", "desk"), 300);
+    const p = S.projects.find((x) => x.phase !== "done");
+    if (p && DEMO_TASKS[r.role]) { p.tasks.push({ id: "t" + Math.random(), title: DEMO_TASKS[r.role], agent_id: a.id, agent_name: name, status: "assigned", score: null, revisions: 0 }); if (p.phase === "managing") p.phase = "working"; }
+    demoLog(`🎉 Yangi xodim: ${name} — ${a.title}`);
+  } else {
+    const a = S.agents.find((x) => x.id === r.agent_id);
+    setA(a.id, "fired", "Ofisni tark etmoqda", "exit");
+    demoLog(`${a.name} ishdan bo'shatildi. Vazifalari boshqa xodimga o'tkaziladi.`);
+    S.projects.forEach((p) => p.tasks.forEach((t) => { if (t.agent_id === a.id && t.status !== "accepted") {
+      const sub = S.agents.find((x) => x.role === a.role && x.id !== a.id) || S.agents.find((x) => !["manager", "analyst", a.role].includes(x.role) && x.status !== "fired");
+      Object.assign(t, { agent_id: sub.id, agent_name: sub.name, status: "revision", revisions: 0 }); } }));
+    setTimeout(() => { S.agents = S.agents.filter((x) => x.id !== a.id); renderAgents(); }, 9000);
+  }
+  renderHR(); renderAgents(); renderProjects();
+}
+
+/* ============================== HODISALAR ============================== */
+$("#cmdForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { title: $("#cTitle").value, brief: $("#cBrief").value, budget: $("#cBudget").value };
+  if (S.mode === "live") { await api("/api/teams/arxitektura/command", { method: "POST", body: JSON.stringify(body) }); await loadLive(); }
+  else demoCommand(body.title, body.brief, body.budget);
+  setTab("projects");
+});
+$("#runNow").addEventListener("click", async () => {
+  if (S.mode === "live") await api("/api/teams/arxitektura/run-now", { method: "POST" }); else demoCycle();
+});
+$("#askForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const box = $("#answer"); box.hidden = false; box.textContent = "Bekzod o'ylamoqda…";
+  if (S.mode === "live") {
+    try { box.textContent = (await api("/api/teams/arxitektura/ask", { method: "POST", body: JSON.stringify({ question: $("#aQ").value }) })).answer; }
+    catch (err) { box.textContent = "Javob olinmadi: " + err.message; }
+  } else {
+    const mgr = S.agents.find((a) => a.role === "manager");
+    setA(mgr.id, "meeting", "Egaga hisobot bermoqda", "meeting");
+    setTimeout(() => {
+      const p = S.projects[0];
+      box.textContent = p ? `Hurmatli rahbar! «${p.title}» hozir «${PHASE_UZ[p.phase]}» bosqichida (${p.cycles}-sikl).\n` +
+        p.tasks.map((t) => `• ${t.agent_name}: ${t.title} — ${TASK_UZ[t.status]}${t.score != null ? ", " + t.score + "/100" : ""}`).join("\n") : "Hozir faol loyiha yo'q.";
+      setA(mgr.id, "idle", "Jamoani kuzatmoqda", "desk");
+    }, 1800);
+  }
+});
+async function decideHR(id, ok) {
+  if (S.mode === "live") { await api(`/api/hr/${id}`, { method: "POST", body: JSON.stringify({ approve: ok }) }); await loadLive(); }
+  else demoDecideHR(id, ok);
+}
+$("#schedForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const s = { work_start: $("#sStart").value, work_end: $("#sEnd").value, lunch: [$("#sL1").value, $("#sL2").value], gym: [$("#sG1").value, $("#sG2").value],
+    cycle_minutes: +$("#sCycle").value, always_on: $("#sAlways").value === "1", work_days: DAYS.map((_, i) => i + 1).filter((d) => $("#d" + (d - 1)).checked) };
+  if (S.mode === "live") S.schedule = await api("/api/teams/arxitektura/schedule", { method: "PUT", body: JSON.stringify(s) });
+  else S.schedule = { ...S.schedule, ...s };
+  demoLog && S.mode !== "live" && demoLog("Kunlik rejim yangilandi.");
+});
+
+/* ============================== YAKKA XODIM: LOLA ============================== */
+// Lola Claude suhbatida "surat-ustasi" ko'nikmasi sifatida ishlaydi; ofisda uning ish uslubi ko'rsatiladi.
+const SOLO = [{ id: "solo_lola", name: "Lola", role: "photographer", title: "Surat ustasi · Higgsfield", color: "#E86AA6",
+  specialization: "", rating: 90, strikes: 0, tasks_done: 0, employed: 1, status: "idle", activity: "Ko'rsatkichlaringizni kutmoqda", zone: "studio" }];
+const LOLA_STEPS = [
+  ["idle", "Ko'rsatkichlaringizni kutmoqda 📋", "studio", 9000],
+  ["meeting", "Narxni hisoblamoqda 💳", "studio", 5000],
+  ["idle", "Tasdig'ingizni kutmoqda ✅", "studio", 7000],
+  ["working", "Higgsfield'da suratga olmoqda 📸", "studio", 8000],
+  ["idle", "Natijani ko'rsatmoqda 🖼️", "studio", 6000],
+  ["break", "Qahva ichmoqda ☕", "kitchen", 9000],
+];
+let lolaStep = 0;
+function lolaTick() {
+  const a = SOLO[0], [status, activity, zone, ms] = LOLA_STEPS[lolaStep % LOLA_STEPS.length];
+  lolaStep++;
+  if (S.day === "off") Object.assign(a, { status: "home", activity: "Uyda 🏠", zone: "home" });
+  else if (S.day === "lunch") Object.assign(a, { status: "break", activity: "Tushlik qilmoqda 🍲", zone: "kitchen" });
+  else Object.assign(a, { status, activity, zone });
+  syncSprite(a); renderSolo();
+  const fl = document.querySelector(".flash");
+  if (fl && a.status === "working") fl.animate([{ fill: "#FFF6D6" }, { fill: "#FFFFFF", opacity: 1 }, { fill: "#FFF6D6" }], { duration: 300, iterations: 3 });
+  setTimeout(lolaTick, ms);
+}
+function renderSolo() {
+  const a = SOLO[0];
+  $("#soloStatus").textContent = STATUS_UZ[a.status] || a.status;
+  $("#soloStatus").className = "pill st-" + a.status;
+  $("#soloAct").textContent = a.activity;
+}
+
+/* ============================== XODIM PANELI: buyruq berish va ishini tekshirish ============================== */
+const DR = { id: null, open: {}, timer: 0, lastFocus: null };
+S.direct = []; // demo rejimdagi bevosita buyruqlar
+const ST_TASK = { assigned: ["Berildi · navbatda", "s-wait"], revision: ["Qayta ishlashda", "s-wait"], delivered: ["Analitik tekshiruvida", "s-wait"],
+  reviewed: ["Sizning qaroringiz kerak", "s-need"], accepted: ["Qabul qilindi", "s-ok"], unassigned: ["Ijrochisiz", "s-wait"] };
+
+function openAgent(id) {
+  const a = findAgent(id); if (!a) return;
+  DR.id = id; DR.open = {}; DR.lastFocus = document.activeElement;
+  $("#scrim").hidden = false; $("#drawer").hidden = false;
+  refreshDrawer(true);
+  setTimeout(() => $("#drClose").focus(), 30);
+}
+function closeDrawer() {
+  DR.id = null; $("#scrim").hidden = true; $("#drawer").hidden = true;
+  if (DR.lastFocus && DR.lastFocus.focus) DR.lastFocus.focus();
+}
+$("#drClose").addEventListener("click", closeDrawer);
+$("#scrim").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && DR.id) closeDrawer();
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("agent")) { e.preventDefault(); openAgent(e.target.dataset.id); }
+});
+$("#soloCard").style.cursor = "pointer";
+$("#soloCard").addEventListener("click", (e) => { if (!e.target.closest("button,a,input,textarea")) openAgent("solo_lola"); });
+
+// Panel ochiq turganda formadagi matn yo'qolmasin: faqat vazifalar ro'yxati qayta chiziladi
+function refreshDrawer(full = false) {
+  if (!DR.id) return;
+  clearTimeout(DR.timer);
+  DR.timer = setTimeout(() => drawDrawer(full), full ? 0 : 250);
+}
+async function agentTasks(a) {
+  if (S.mode === "live") {
+    try { return (await api(`/api/agents/${a.id}`)).tasks; } catch (e) { return []; }
+  }
+  const fromProjects = S.projects.flatMap((p) => p.tasks.filter((t) => t.agent_id === a.id).map((t) => ({ ...t, project_title: p.title })));
+  return [...S.direct.filter((t) => t.agent_id === a.id), ...fromProjects];
+}
+async function drawDrawer(full) {
+  const a = findAgent(DR.id); if (!a) { closeDrawer(); return; }
+  const isSolo = a.role === "photographer", isMgr = a.role === "manager";
+  const av = $("#drAv");
+  if (isSolo) av.outerHTML = `<img class="dr-av" id="drAv" alt="" src="${$(".solo-avatar").src}">`;
+  else { if (av.tagName === "IMG") av.outerHTML = `<div class="dr-av" id="drAv"></div>`; $("#drAv").style.background = a.color; $("#drAv").textContent = a.name[0]; }
+  $("#drName").textContent = a.name;
+  $("#drTitle").textContent = a.title + (a.specialization ? " · " + a.specialization : "");
+  const body = $("#drBody");
+  if (full) body.innerHTML = `<div id="drStatus"></div><div id="drForm"></div><div class="dr-sec" id="drWork"></div>`;
+  $("#drStatus").innerHTML = `
+    <div class="row" style="align-items:center;gap:8px;margin-bottom:10px"><span class="pill st-${esc(a.status)}">${esc(STATUS_UZ[a.status] || a.status)}</span><span class="note">${esc(a.activity || "")}</span></div>
+    <div class="dr-stats"><div><b>${Math.round(a.rating)}</b><span>Reyting</span></div><div><b>${a.tasks_done}</b><span>Bajargan</span></div><div><b style="color:${a.strikes ? "var(--bad)" : "inherit"}">${a.strikes}</b><span>Ogohlantirish</span></div></div>`;
+  if (full) $("#drForm").innerHTML = isSolo ? soloFormHTML() : isMgr ? mgrFormHTML() : workerFormHTML(a);
+  if (full) bindForm(a);
+  if (isSolo) { $("#drWork").innerHTML = ""; return; }
+  if (isMgr) { $("#drWork").innerHTML = mgrWorkHTML(); return; }
+  const tasks = await agentTasks(a);
+  if (DR.id !== a.id) return;
+  const need = tasks.filter((t) => t.status === "reviewed" || (t.direct && t.status === "delivered")).length;
+  $("#drWork").innerHTML = `<h3>Ishini tekshirish ${need ? `<span class="badge">${need}</span>` : ""}</h3>` +
+    (tasks.length ? tasks.map(taskHTML).join("") : `<div class="empty">${esc(a.name)}da hali vazifa yo'q. Yuqoridagi formadan birinchi buyruqni bering.</div>`);
+  $("#drWork").querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => { DR.open[d.dataset.id] = d.open; }));
+  $("#drWork").querySelectorAll("[data-dec]").forEach((b) => b.addEventListener("click", () => decideTask(b.dataset.id, b.dataset.dec === "1")));
+}
+function scoreCls(t) { return t.score == null ? "" : t.score >= 75 ? "s-ok" : "s-bad"; }
+function taskHTML(t) {
+  const [lbl, cls] = ST_TASK[t.status] || [t.status, ""];
+  if (t.status === "revision" || t.status === "assigned") t = { ...t, score: null }; // eski baho chalg'itmasin
+  const canDecide = t.status === "reviewed" && (t.direct || S.mode === "live");
+  const review = t.review ? (() => { try { const r = typeof t.review === "string" ? JSON.parse(t.review) : t.review;
+      return [r.summary || "", (r.issues || []).length ? "Kamchiliklar:\n• " + r.issues.join("\n• ") : "", r.norms_check ? "Normalar: " + r.norms_check : ""].filter(Boolean).join("\n\n"); }
+    catch (e) { return t.review; } })() : "";
+  return `<details class="tk ${canDecide ? "need" : ""}" data-id="${t.id}" ${DR.open[t.id] || (canDecide && DR.open[t.id] !== false) ? "open" : ""}>
+    <summary><span class="t">${esc(t.title)}</span><span class="s ${t.score != null ? scoreCls(t) : cls}">${t.score != null ? Math.round(t.score) + "/100<br>" : ""}<span class="${cls}">${esc(lbl)}</span></span>
+      <span class="p">${t.direct ? "👑 Sizning buyrug'ingiz" : "📁 " + esc(t.project_title || "")}${t.revisions ? ` · ${t.revisions}-qayta ishlash` : ""}</span></summary>
+    <div class="in">
+      <div><div class="lb">Topshiriq</div><div class="blk">${esc(t.instructions || "—")}</div></div>
+      ${t.deliverable ? `<div><div class="lb">Natija</div><div class="blk">${esc(t.deliverable)}</div></div>` : t.status === "assigned" || t.status === "revision" ? `<div class="note">Natija hali tayyor emas — xodim navbatdagi ish siklida bajaradi.</div>` : ""}
+      ${review ? `<div><div class="lb">Malika (analitik) xulosasi</div><div class="blk rv">${esc(review)}</div></div>` : ""}
+      ${canDecide ? `<label for="fb_${t.id}">Izoh (qayta ishlash uchun)<textarea id="fb_${t.id}" placeholder="Nimani tuzatish kerak?"></textarea></label>
+        <div class="row"><button class="ok sm" data-dec="1" data-id="${t.id}">Qabul qilish</button><button class="no sm" data-dec="0" data-id="${t.id}">Qayta ishlashga</button></div>`
+        : t.status === "reviewed" ? `<div class="note">Bu loyiha vazifasi — qarorni menejer qabul qiladi.</div>` : ""}
+    </div></details>`;
+}
+function workerFormHTML(a) {
+  return `<section class="dr-sec"><h3>Buyruq berish</h3>
+    <form class="form" id="drTaskForm">
+      <label for="dtTitle">Vazifa<input id="dtTitle" required placeholder="Masalan: Yotoqxona uchun 3 ta rang palitrasi"></label>
+      <label for="dtInstr">Batafsil ko'rsatma<textarea id="dtInstr" required placeholder="Nima, qanday hajmda, qanday shaklda topshirilsin…"></textarea></label>
+      <label for="dtPrio">Muhimlik<select id="dtPrio"><option value="yuqori">Yuqori</option><option value="o'rta">O'rta</option><option value="past">Past</option></select></label>
+      <div class="row"><button type="submit">${esc(a.name)}ga yuborish</button></div>
+      <p class="note">Buyruq menejerni chetlab to'g'ridan-to'g'ri xodimga boradi. Natijani avval Malika (analitik) tekshiradi, keyin qabul qilish yoki qaytarishni o'zingiz hal qilasiz.</p>
+    </form></section>`;
+}
+function mgrFormHTML() {
+  return `<section class="dr-sec"><h3>Loyiha topshirish</h3>
+    <form class="form" id="drTaskForm">
+      <label for="dtTitle">Loyiha nomi<input id="dtTitle" required placeholder="Masalan: Kafe interyeri, Samarqand"></label>
+      <label for="dtInstr">Topshiriq tavsifi<textarea id="dtInstr" required placeholder="Maydon, talablar, uslub, natijalar…"></textarea></label>
+      <label for="dtPrio">Byudjet<input id="dtPrio" placeholder="Masalan: 40 000 $"></label>
+      <div class="row"><button type="submit">Bekzodga topshirish</button></div>
+      <p class="note">Menejer jamoaga vazifalarni taqsimlaydi, tekshiradi va yakuniy hisobotni sizga topshiradi.</p>
+    </form></section>`;
+}
+function mgrWorkHTML() {
+  if (!S.projects.length) return `<h3>Loyihalar</h3><div class="empty">Hali loyiha yo'q.</div>`;
+  return `<h3>Loyihalar</h3>` + S.projects.map((p) => {
+    const tasks = p.tasks || [], acc = tasks.filter((t) => t.status === "accepted").length;
+    return `<details class="tk" data-id="${p.id}" ${DR.open[p.id] ? "open" : ""}><summary><span class="t">${esc(p.title)}</span>
+      <span class="s ${p.phase === "done" ? "s-ok" : "s-wait"}">${esc(PHASE_UZ[p.phase] || p.phase)}</span>
+      <span class="p">${p.cycles}-sikl${tasks.length ? ` · ${acc}/${tasks.length} vazifa qabul qilingan` : ""}</span></summary>
+      <div class="in">${p.brief ? `<div><div class="lb">Topshiriq</div><div class="blk">${esc(p.brief)}</div></div>` : ""}
+      ${p.final_report ? `<div><div class="lb">Yakuniy hisobot</div><div class="blk">${esc(p.final_report)}</div></div>` : `<div class="note">Yakuniy hisobot barcha vazifalar qabul qilingach tayyor bo'ladi.</div>`}</div></details>`;
+  }).join("");
+}
+function soloFormHTML() {
+  return `<section class="dr-sec"><h3>Lolaga buyruq berish</h3>
+    <form class="form" id="drTaskForm">
+      <label for="dtTitle">Qanday surat kerak?<textarea id="dtTitle" required placeholder="Masalan: tunda yomg'irli Toshkent ko'chasi, kinematografik"></textarea></label>
+      <div class="row"><button type="submit">Buyruq matnini tayyorlash</button></div>
+    </form>
+    <div id="soloOut"></div>
+    <p class="note">Lola Claude suhbatida Higgsfield bilan ishlaydi: avval ko'rsatkichlarni so'raydi, kredit narxini aytadi va faqat tasdig'ingizdan keyin suratga oladi. Tayyorlangan matnni suhbatga yuboring — tayyor suratlar o'sha yerda ko'rinadi.</p>
+  </section>`;
+}
+function bindForm(a) {
+  const f = $("#drTaskForm"); if (!f) return;
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      if (a.role === "photographer") {
+        const txt = `Lolaga vazifa: ${$("#dtTitle").value.trim()}`;
+        $("#soloOut").innerHTML = `<div class="copy">${esc(txt)}</div><div class="row" style="margin-top:8px"><button type="button" class="ghost sm" id="cpBtn">Nusxa olish</button></div>`;
+        $("#cpBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(txt); $("#cpBtn").textContent = "Nusxalandi ✓"; } catch (err) { $("#cpBtn").textContent = "Matnni qo'lda belgilang"; } });
+      } else if (a.role === "manager") {
+        const body = { title: $("#dtTitle").value, brief: $("#dtInstr").value, budget: $("#dtPrio").value };
+        if (S.mode === "live") { await api("/api/teams/arxitektura/command", { method: "POST", body: JSON.stringify(body) }); await loadLive(); }
+        else demoCommand(body.title, body.brief, body.budget);
+        f.reset(); drawDrawer(false);
+      } else {
+        const body = { title: $("#dtTitle").value.trim(), instructions: $("#dtInstr").value.trim(), priority: $("#dtPrio").value };
+        if (S.mode === "live") await api(`/api/agents/${a.id}/task`, { method: "POST", body: JSON.stringify(body) });
+        else demoDirect(a, body);
+        f.reset(); drawDrawer(false);
+      }
+    } catch (err) { alert("Yuborilmadi: " + err.message); }
+    btn.disabled = false;
+  });
+}
+async function decideTask(id, accept) {
+  const fb = (document.getElementById("fb_" + id) || {}).value || "";
+  if (!accept && !fb.trim() && !confirm("Izohsiz qaytarasizmi? Xodim nimani tuzatishni bilmaydi.")) return;
+  try {
+    if (S.mode === "live") { await api(`/api/tasks/${id}/decision`, { method: "POST", body: JSON.stringify({ accept, feedback: fb }) }); }
+    else demoDecideTask(id, accept, fb);
+    DR.open[id] = false; drawDrawer(false);
+  } catch (err) { alert("Saqlanmadi: " + err.message); }
+}
+
+// Demo: bevosita buyruq brauzerda bajariladi — xodim ishlaydi, Malika tekshiradi, qarorni ega qiladi
+const DEMO_OUT = {
+  architect: "Hajmiy-rejaviy yechim: 2 variant. A — L-shaklli, hovli janubga ochiq; B — ixcham to'rtburchak, ikkinchi qavatda terrasa.\nUmumiy maydon: 186 m² / 204 m².",
+  interior: "Konsepsiya: iliq neytral fon (qum, sut rangi), yong'oq yog'ochi, terrakota aksentlar.\nPalitra: #EDE3D2 · #B98B5E · #C5603D · #3E4A3D\nYoritish: 2700K, yashirin LED karniz.",
+  estimator: "Smeta (dastlabki):\n• Poydevor va karkas — 38 400 $\n• Tom va fasad — 21 900 $\n• Muhandislik tarmoqlari — 14 600 $\n• Pardozlash — 27 300 $\nJami: 102 200 $ (±10%)",
+  drafter: "Chizmalar ro'yxati: AR-1 bosh reja, AR-2/3 qavat rejalari, AR-4 kesim 1-1, AR-5/6 fasadlar.\nO'lchamlar o'q tizimi A–D / 1–5, qadam 4.2 m.",
+  structural: "Konstruktiv sxema: monolit temir-beton karkas, ustun 400×400, yopma 200 mm.\nSeysmiklik 8 ball (ShNQ 2.01.03) hisobga olindi, antiseysmik kamar har qavatda.",
+  analyst: "Normativ tekshiruv: evakuatsiya yo'llari kengligi, insolyatsiya, yong'in oralig'i — muvofiq; 2 band qo'shimcha tekshiruv talab qiladi.",
+};
+function demoDirect(a, body) {
+  const t = { id: "dt" + Date.now(), agent_id: a.id, title: body.title, instructions: body.instructions, priority: body.priority,
+    status: "assigned", direct: 1, score: null, revisions: 0, deliverable: null, review: null, project_title: "Egadan bevosita buyruq" };
+  S.direct.unshift(t);
+  demoLog(`Ega → ${a.name}: «${t.title}»`, a.id);
+  demoRunDirect(t);
+}
+function demoRunDirect(t) {
+  const a = S.agents.find((x) => x.id === t.agent_id); if (!a) return;
+  const an = S.agents.find((x) => x.role === "analyst");
+  setA(a.id, "working", `Ishlamoqda: ${shortText(t.title, 22)}`, "desk"); refreshDrawer();
+  setTimeout(() => {
+    t.deliverable = `«${t.title}» bo'yicha natija${t.revisions ? ` (${t.revisions}-tahrir, izohlaringiz hisobga olindi)` : ""}:\n\n` + (DEMO_OUT[a.role] || "Vazifa bajarildi, tafsilotlar ilova qilindi.");
+    t.status = "delivered"; setA(a.id, "idle", "Navbatdagi vazifani kutmoqda", "desk");
+    demoLog(`${a.name} topshirdi: «${t.title}»`, a.id); refreshDrawer();
+    if (!an || an.id === a.id) { t.status = "reviewed"; t.review = "Analitikning o'z ishi — egasi tekshiradi."; refreshDrawer(); return; }
+    setA(an.id, "reviewing", `Tekshirmoqda: ${shortText(t.title, 20)}`, "desk");
+    setTimeout(() => {
+      t.score = Math.max(48, Math.min(98, Math.round(a.rating + t.revisions * 6 + (Math.random() * 24 - 10))));
+      const ok = t.score >= 75;
+      t.review = JSON.stringify({ summary: ok ? "Topshiriq talablariga javob beradi, normativ jihatdan muvofiq." : "Asosiy talablar bajarilgan, ammo tuzatish kerak.",
+        issues: ok ? ["Kichik: o'lchov birliklarini bir xillashtirish tavsiya etiladi"] : ["Topshiriqdagi barcha bandlar to'liq yoritilmagan", "Normaga havola (ShNQ/QMQ) ko'rsatilmagan"],
+        norms_check: ok ? "ShNQ talablariga muvofiq" : "Qisman — tekshirish kerak" });
+      t.status = "reviewed"; a.rating = a.rating * .7 + t.score * .3; if (!ok) a.strikes++;
+      setA(an.id, "idle", "Navbatdagi ishni kutmoqda", "desk");
+      demoLog(`Malika: «${t.title}» — ${t.score}/100. Qaroringiz kutilmoqda.`, a.id); refreshDrawer();
+    }, 4000);
+  }, 6000);
+}
+function demoDecideTask(id, accept, fb) {
+  const t = S.direct.find((x) => x.id === id); if (!t) throw new Error("Vazifa topilmadi");
+  const a = S.agents.find((x) => x.id === t.agent_id);
+  if (accept) { t.status = "accepted"; if (a) a.tasks_done++; demoLog(`Ega qabul qildi: «${t.title}»`, t.agent_id); renderAgents(); }
+  else { t.revisions++; t.status = "revision"; t.score = null; t.instructions += `\n\n[EGA IZOHI #${t.revisions}]: ${fb || "Qayta ishlang."}`;
+    demoLog(`Ega qayta ishlashga qaytardi: «${t.title}»`, t.agent_id); setTimeout(() => demoRunDirect(t), 800); }
+}
+
+/* ============================== START ============================== */
+drawScene();
+requestAnimationFrame(tick);
+setTimeout(lolaTick, 600);
+try { const t = localStorage.getItem("aik-tab"); if (t) setTab(t); } catch (e) {}
+(async () => {
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 2500);
+    const r = await fetch("/api/state", { signal: ctl.signal });
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw 0;
+    await loadLive(); connectWS();
+  } catch (e) { demoInit(); }
+})();
+})();
+</script>
