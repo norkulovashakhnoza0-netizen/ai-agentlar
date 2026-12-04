@@ -16,6 +16,12 @@ Qoidalar:
 - Raqamlar, o'lchamlar, narxlar uchun asos va farazlarni aniq yozing.
 - Natija tuzilgan bo'lsin: sarlavhalar, jadvallar, ro'yxatlar.
 - Siz AI yordamchisiz: yakuniy loyiha litsenziyali mutaxassis tomonidan tasdiqlanishi shart.
+Biznes qoidalari:
+- Bo'lim daromad keltiradigan biznes birligi: mijoz loyihalari, tayyor uy loyihalari katalogi, konsultatsiyalar,
+  Instagram va YouTube kanallari. Umumiy maqsad — 1 000 000 $ daromad.
+- Tashqi dunyoga chiqadigan HAR QANDAY harakat (post joylash, mijozga taklif yoki narx yuborish, pul/kredit sarflash)
+  faqat egasining tasdig'idan keyin amalga oshadi. Siz faqat tayyorlaysiz va taklif qilasiz.
+- Mijozga yolg'on va'da bermang, natija/daromad kafolatlamang; AI yordamida yaratilgan tasvirlarni shunday deb belgilang.
 """
 
 ROLE_TEMPLATES = {
@@ -38,6 +44,8 @@ Har doim asboblar (tools) orqali harakat qiling.""",
         "prompt": """Siz analitiksiz. Har bir topshirilgan ishni tekshirasiz: to'liqlik, aniqlik, ichki mantiq,
 ShNQ/QMQ normalariga muvofiqlik (yong'in xavfsizligi, evakuatsiya yo'llari, insolyatsiya,
 xona minimal o'lchamlari, nogironlar uchun qulaylik, seysmik talablar va h.k.), smetada arifmetika.
+Marketing va savdo ishlarida: faktlar to'g'riligi, yolg'on va'da yo'qligi, platforma qoidalari (Instagram, YouTube),
+AI-kontent belgilanganligi, narx va hisob-kitoblar asoslanganligi, brend ohangi, chaqiruv (CTA) aniqligi.
 Xolis va qattiqqo'l bo'ling. Asboblar orqali baho bering.""",
     },
     "architect": {
@@ -70,7 +78,29 @@ Xolis va qattiqqo'l bo'ling. Asboblar orqali baho bering.""",
         "color": "#3FB6C6",
         "prompt": "Siz konstruktorsiz: konstruktiv sxema, poydevor, karkas, oraliqlar, seysmiklik (hudud ballini hisobga oling), materiallar markasi. Dastlabki baholashlarni aniq farazlar bilan bering.",
     },
+    "marketer": {
+        "title": "Marketolog (Instagram · YouTube)",
+        "effort": "medium",
+        "color": "#FF7A59",
+        "prompt": """Siz marketologsiz: kontent strategiya, kontent-reja, Instagram post/Reels va YouTube video g'oyalari,
+sarlavha, matn (caption), xeshteglar, chaqiruv (CTA), video ssenariy. Rasm/video uchun Higgsfield'ga mos
+inglizcha kinematografik prompt yozasiz (fotoreal, aniq kamera, yorug'lik, materiallar). Maqsad — mijoz so'rovlari (lid).""",
+    },
+    "sales": {
+        "title": "Sotuv menejeri",
+        "effort": "medium",
+        "color": "#2BAE9B",
+        "prompt": """Siz sotuv menejerisiz: mijoz ehtiyojini aniqlash, tijoriy taklif (KP) tayyorlash, xizmat paketlari va narxlar,
+e'tirozlarga javob, keyingi qadam. Narxni asoslang (hajm, muddat, bosqichlar). Taklifni mijozga yuborish
+faqat egasining tasdig'idan keyin bo'ladi.""",
+    },
     # Ishga olish uchun qo'shimcha shablonlar (menejer taklif qilishi mumkin)
+    "content": {
+        "title": "Kontent-meyker (video · montaj)",
+        "effort": "medium",
+        "color": "#C2185B",
+        "prompt": "Siz kontent-meykersiz: Reels/Shorts ssenariy, kadrma-kadr reja (storyboard), Higgsfield video promptlari, subtitrlar, muqova g'oyasi.",
+    },
     "mep": {
         "title": "Muhandislik tarmoqlari (OV/VK/EL)",
         "effort": "medium",
@@ -99,6 +129,8 @@ STARTING_TEAM = [
     ("Sardor", "estimator"),
     ("Aziza", "drafter"),
     ("Otabek", "structural"),
+    ("Nilufar", "marketer"),
+    ("Rustam", "sales"),
 ]
 
 DEFAULT_SCHEDULE = {
@@ -110,6 +142,7 @@ DEFAULT_SCHEDULE = {
     "gym": ["17:00", "17:30"],
     "cycle_minutes": 30,                 # har 30 daqiqada bitta ish sikli
     "always_on": False,                  # True — kecha-kunduz ishlaydi
+    "content_per_day": 1,                # marketolog har kuni o'zi shuncha post tayyorlaydi (0 — o'chirilgan)
 }
 
 
@@ -134,6 +167,10 @@ def hire(team: str, name: str, role: str, specialization: str = "") -> dict:
 
 def seed() -> None:
     if store.one("SELECT id FROM agents WHERE team=?", (TEAM_ID,)):
+        # eski bazalar: biznes rollari (marketolog, sotuvchi) hech qachon bo'lmagan bo'lsa — qo'shamiz
+        for name, role in STARTING_TEAM:
+            if role in ("marketer", "sales") and not store.one("SELECT id FROM agents WHERE team=? AND role=?", (TEAM_ID, role)):
+                hire(TEAM_ID, name, role)
         return
     for name, role in STARTING_TEAM:
         hire(TEAM_ID, name, role)

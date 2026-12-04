@@ -41,6 +41,19 @@ CREATE TABLE IF NOT EXISTS hr_requests (
 CREATE TABLE IF NOT EXISTS schedules (
   team TEXT PRIMARY KEY, data TEXT
 );
+CREATE TABLE IF NOT EXISTS approvals (
+  id TEXT PRIMARY KEY, team TEXT, agent_id TEXT, task_id TEXT, lead_id TEXT,
+  kind TEXT, channel TEXT, title TEXT, content TEXT, media_prompt TEXT, media_url TEXT,
+  cost TEXT, expected TEXT, status TEXT DEFAULT 'pending', owner_note TEXT, result TEXT,
+  created_at REAL, decided_at REAL
+);
+CREATE TABLE IF NOT EXISTS revenue (
+  id TEXT PRIMARY KEY, team TEXT, source TEXT, amount REAL, note TEXT, lead_id TEXT, ts REAL
+);
+CREATE TABLE IF NOT EXISTS leads (
+  id TEXT PRIMARY KEY, team TEXT, name TEXT, channel TEXT, need TEXT, value REAL DEFAULT 0,
+  stage TEXT DEFAULT 'new', note TEXT, created_at REAL, updated_at REAL
+);
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, team TEXT, agent_id TEXT,
   kind TEXT, message TEXT
@@ -48,10 +61,13 @@ CREATE TABLE IF NOT EXISTS events (
 """
 with _lock:
     _conn.executescript(SCHEMA)
-    try:  # eski bazalar uchun: egadan bevosita buyruq belgisi
-        _conn.execute("ALTER TABLE tasks ADD COLUMN direct INTEGER DEFAULT 0")
-    except sqlite3.OperationalError:
-        pass
+    for ddl in ("ALTER TABLE tasks ADD COLUMN direct INTEGER DEFAULT 0",   # egadan bevosita buyruq
+                "ALTER TABLE tasks ADD COLUMN payload TEXT",               # kontent/savdo liniyasi ma'lumoti (JSON)
+                "ALTER TABLE tasks ADD COLUMN lead_id TEXT"):
+        try:  # eski bazalar uchun
+            _conn.execute(ddl)
+        except sqlite3.OperationalError:
+            pass
     _conn.commit()
 
 

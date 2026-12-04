@@ -60,6 +60,15 @@ MANAGER_TOOLS = [
           "specialization": {"type": "string"}, "reason": {"type": "string"}}),
     tool("propose_fire", "Egaga xodimni ishdan bo'shatishni taklif qilish (faqat ega ruxsati bilan).",
          {"agent_id": {"type": "string"}, "reason": {"type": "string"}}),
+    tool("request_approval", "Tashqi harakat uchun egadan ruxsat so'rash: post joylash, mijozga taklif yuborish, xarajat. "
+         "Hech qanday tashqi harakat egasiz bajarilmaydi.",
+         {"kind": {"type": "string", "enum": ["publish", "offer", "spend", "message", "other"]},
+          "channel": {"type": "string", "enum": ["instagram", "youtube", "telegram", "email", "boshqa"]},
+          "title": {"type": "string"},
+          "content": {"type": "string", "description": "Joylanadigan matn / taklif matni / xarajat tafsiloti"},
+          "media_prompt": {"type": "string", "description": "Higgsfield uchun rasm/video prompti (bo'lmasa bo'sh)"},
+          "cost": {"type": "string", "description": "Taxminiy xarajat (kredit yoki $), bo'lmasa '0'"},
+          "expected": {"type": "string", "description": "Kutilgan natija: qamrov, lidlar, daromad — farazlari bilan"}}),
     tool("submit_final_report", "Barcha vazifalar qabul qilingach, egaga yakuniy hisobot topshirish.",
          {"report": {"type": "string", "description": "Yakuniy hisobot: xulosa, natijalar, xavflar, keyingi qadamlar"}}),
 ]
@@ -116,6 +125,12 @@ def make_manager_handler(team: str, project: dict, state: dict):
             bus.event(team, None, "hr", f"HR taklifi egaga yuborildi: {name.replace('propose_', '')} — {inp['reason'][:120]}")
             bus.publish({"type": "hr_changed"})
             return "Taklif egaga yuborildi, uning qaroriga qadar kuting."
+        if name == "request_approval":
+            from . import business
+            ap = business.create_approval(team, None, kind=inp["kind"], channel=inp["channel"], title=inp["title"],
+                                          content=inp["content"], media_prompt=inp["media_prompt"],
+                                          cost=inp["cost"], expected=inp["expected"])
+            return f"So'rov {ap['id']} egaga yuborildi. Ega tasdiqlamaguncha hech narsa e'lon qilinmaydi."
         if name == "submit_final_report":
             open_ = store.one("SELECT COUNT(*) n FROM tasks WHERE project_id=? AND status!='accepted'", (project["id"],))["n"]
             if open_:
@@ -126,6 +141,11 @@ def make_manager_handler(team: str, project: dict, state: dict):
     return handle
 
 
+def business_context(team: str) -> str:
+    from . import business
+    return business.context_for_manager(team)
+
+
 # ---------------------------------------------------------------- Bosqichlar
 async def phase_planning(team: str, project: dict) -> None:
     mgr = by_role(team, "manager")
@@ -134,7 +154,7 @@ async def phase_planning(team: str, project: dict) -> None:
         await sim_plan(team, project)
     else:
         prompt = (f"EGADAN YANGI TOPSHIRIQ\nNomi: {project['title']}\nByudjet: {project['budget'] or 'ko‘rsatilmagan'}\n"
-                  f"Tavsif:\n{project['brief']}\n\nJamoangiz:\n{staff_table(team)}\n\n"
+                  f"Tavsif:\n{project['brief']}\n\nJamoangiz:\n{staff_table(team)}\n\n{business_context(team)}\n\n"
                   "Topshiriqni bosqichlarga bo'ling va assign_task orqali vazifalarni taqsimlang. "
                   "Kerakli mutaxassis bo'lmasa — propose_hire. Oxirida egaga qisqa reja yozing.")
         plan = await run_agent(mgr, prompt, MANAGER_TOOLS, make_manager_handler(team, project, {}))
@@ -221,6 +241,16 @@ async def phase_managing(team: str, project: dict) -> None:
         for t in store.q("SELECT * FROM tasks WHERE project_id=? AND status='reviewed'", (project["id"],)):
             if (t["score"] or 0) >= QUALITY_PASS_SCORE or t["revisions"] >= MAX_REVISIONS:
                 await handler("accept_task", {"task_id": t["id"]})
+                ag = store.one("SELECT role FROM agents WHERE id=?", (t["agent_id"],)) or {}
+                if ag.get("role") in ("marketer", "content"):
+                    await handler("request_approval", {"kind": "publish", "channel": "instagram", "title": f"{project['title']}: loyiha posti",
+                                  "content": f"Yangi loyiha: {project['title']} ✨\nKonsept, interyer va chizmalar — bir jamoada.\nLoyihangizni muhokama qilish uchun DM yozing 📩\n#arxitektura #uyloyiha #toshkent",
+                                  "media_prompt": "Photoreal exterior of a modern two-story Uzbek family house, warm brick and walnut wood facade, golden hour, 35mm lens, soft shadows",
+                                  "cost": "2 kredit (Banana Pro 2k)", "expected": "Faraz: 3–8 ming qamrov, 5–15 ta DM"})
+                elif ag.get("role") == "sales":
+                    await handler("request_approval", {"kind": "offer", "channel": "boshqa", "title": "Yangi xizmat paketlari va narxlar",
+                                  "content": "Konsept — 900 $ · Standart (konsept+AR chizmalar) — 2 400 $ · To'liq (+interyer+smeta) — 4 800 $",
+                                  "media_prompt": "", "cost": "0", "expected": "Narxlar sahifasi va DM javoblari uchun"})
             else:
                 await handler("request_revision", {"task_id": t["id"], "feedback": "Analitik kamchiliklarini tuzating."})
         for a in team_agents(team):
@@ -238,7 +268,10 @@ async def phase_managing(team: str, project: dict) -> None:
                              f"Tekshirilgan natijalar:\n{details or '(yo`q)'}\n\n"
                              f"Ijrochisiz qolgan vazifalar (reassign_task qiling): {unassigned or 'yo`q'}\n\n"
                              f"Jamoa:\n{staff_table(team)}\n\n"
+                             f"{business_context(team)}\n\n"
                              "Har bir tekshirilgan vazifa bo'yicha qaror qabul qiling (accept_task / request_revision / reassign_task). "
+                             "Qabul qilingan marketing/savdo natijasi tashqariga chiqishi kerak bo'lsa (post, taklif, xarajat) — "
+                             "request_approval bilan egadan ruxsat so'rang; o'zingiz hech narsani e'lon qilmang. "
                              "Loyiha to'liq bo'lishi uchun yana vazifa kerak bo'lsa — assign_task. "
                              f"{FIRE_WARNING_STRIKES}+ ogohlantirishli xodim bo'lsa propose_fire ni ko'rib chiqing. "
                              "Hammasi qabul qilingan va loyiha to'liq bo'lsa — submit_final_report.",
@@ -321,6 +354,11 @@ async def cycle(team: str) -> None:
             await phase_direct(team)
         except Exception as e:  # noqa: BLE001
             bus.event(team, None, "error", f"Xato (bevosita buyruqlar): {e}")
+        try:
+            from . import business
+            await business.run_pipelines(team)
+        except Exception as e:  # noqa: BLE001
+            bus.event(team, None, "error", f"Xato (biznes liniyalari): {e}")
         for p in store.q("SELECT * FROM projects WHERE team=? AND phase!='done' ORDER BY created_at", (team,)):
             store.update("projects", p["id"], {"cycles": p["cycles"] + 1})
             try:
@@ -345,7 +383,7 @@ async def ask_manager(team: str, question: str) -> str:
 
 
 # ---------------------------------------------------------------- HR (ega qarori)
-NEW_NAMES = ["Nodir", "Kamola", "Shoxrux", "Gulnoza", "Ulug'bek", "Madina", "Javohir", "Sevara", "Rustam", "Zarina"]
+NEW_NAMES = ["Nodir", "Kamola", "Shoxrux", "Gulnoza", "Ulug'bek", "Madina", "Javohir", "Sevara", "Zarina", "Farrux"]
 
 
 def decide_hr(req_id: str, approve: bool) -> dict:
@@ -382,6 +420,8 @@ SIM_PLAN = {
     "drafter": ("Qavat rejalari va kesimlar varag'i", "AR-1..AR-6 varaqlar tarkibi, o'qlar, o'lchamlar."),
     "structural": ("Konstruktiv sxema va poydevor", "Karkas turi, seysmiklik, poydevor dastlabki hisobi."),
     "estimator": ("Dastlabki smeta", "Ishlar hajmi qaydnomasi va jami qiymat."),
+    "marketer": ("Loyiha bo'yicha Instagram/YouTube kontent rejasi", "3 ta post va 1 ta Reels: matn, xeshteg, Higgsfield prompti."),
+    "sales": ("Shunga o'xshash loyihalar uchun xizmat paketlari va narxlar", "3 paket (Konsept / Standart / To'liq), narx asoslari."),
 }
 
 

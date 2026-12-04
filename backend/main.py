@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import bus, engine, roster, scheduler, store
+from . import bus, business, engine, roster, scheduler, store
 from .config import FRONTEND_DIR, resolve_mode
 
 
@@ -50,6 +50,33 @@ class TaskDecision(BaseModel):
     feedback: str = ""
 
 
+class ApprovalDecision(BaseModel):
+    approve: bool
+    note: str = ""
+    media_url: str = ""
+    content: str | None = None
+
+
+class Lead(BaseModel):
+    name: str
+    channel: str = "instagram"
+    need: str
+    value: float = 0
+    note: str = ""
+
+
+class LeadUpdate(BaseModel):
+    stage: str | None = None
+    value: float | None = None
+    note: str | None = None
+
+
+class Revenue(BaseModel):
+    source: str
+    amount: float
+    note: str = ""
+
+
 @app.get("/api/state")
 def state(team: str = roster.TEAM_ID):
     return {
@@ -61,7 +88,42 @@ def state(team: str = roster.TEAM_ID):
         "schedule": store.get_schedule(team),
         "day_state": scheduler.day_state(store.get_schedule(team)),
         "events": store.q("SELECT * FROM events WHERE team=? ORDER BY id DESC LIMIT 60", (team,)),
+        "business": business.summary(team),
     }
+
+
+# ---------------------------------------------------------------- Biznes: qarorlar, mijozlar, daromad
+@app.get("/api/teams/{team}/business")
+def business_state(team: str):
+    return business.summary(team)
+
+
+@app.post("/api/approvals/{ap_id}")
+def approval_decide(ap_id: str, d: ApprovalDecision):
+    try:
+        return business.decide_approval(ap_id, d.approve, d.note, d.media_url, d.content)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/teams/{team}/leads")
+def lead_add(team: str, l: Lead):
+    return business.add_lead(team, l.name, l.channel, l.need, l.value, l.note)
+
+
+@app.patch("/api/leads/{lead_id}")
+def lead_update(lead_id: str, u: LeadUpdate):
+    try:
+        return business.update_lead(lead_id, u.stage, u.value, u.note)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.post("/api/teams/{team}/revenue")
+def revenue_add(team: str, r: Revenue):
+    if r.amount <= 0:
+        raise HTTPException(400, "Summa musbat bo'lishi kerak")
+    return business.add_revenue(team, r.source, r.amount, r.note)
 
 
 @app.post("/api/teams/{team}/command")
@@ -100,7 +162,8 @@ def agent_detail(agent_id: str):
     a = store.one("SELECT * FROM agents WHERE id=?", (agent_id,))
     if not a:
         raise HTTPException(404)
-    tasks = store.q("""SELECT t.*, COALESCE(p.title, 'Egadan bevosita buyruq') project_title FROM tasks t
+    tasks = store.q("""SELECT t.*, COALESCE(p.title, CASE WHEN t.project_id LIKE 'content_%' THEN 'Kontent liniyasi'
+                       WHEN t.project_id LIKE 'sales_%' THEN 'Savdo liniyasi' ELSE 'Egadan bevosita buyruq' END) project_title FROM tasks t
                        LEFT JOIN projects p ON p.id=t.project_id WHERE t.agent_id=? ORDER BY t.created_at DESC LIMIT 30""", (agent_id,))
     return {"agent": bus.public_agent(a), "tasks": tasks}
 

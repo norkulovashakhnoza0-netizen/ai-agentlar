@@ -160,6 +160,35 @@ button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
 .tk .lb { font-size: .74rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .4px; }
 .s-ok { color: var(--ok); } .s-bad { color: var(--bad); } .s-wait { color: var(--info); } .s-need { color: var(--sun-deep); }
 .copy { white-space: pre-wrap; background: #FFF0F6; border: 1px dashed #E8A3C4; border-radius: 10px; padding: 10px; font-size: .86rem; }
+/* Biznes: daromad, qarorlar, mijozlar */
+.goal { display: grid; gap: 10px; }
+.goal-num { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.goal-num b { font-family: var(--font-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.goal-bar { height: 14px; background: #EEF3F8; border-radius: 999px; overflow: hidden; }
+.goal-bar i { display: block; height: 100%; min-width: 4px; background: linear-gradient(90deg, var(--sun), var(--ok)); border-radius: 999px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpis div { background: #F5F8FB; border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.kpis b { display: block; font-family: var(--font-display); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.kpis span { font-size: .74rem; color: var(--ink-soft); font-weight: 700; }
+.ap { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 8px; }
+.ap.pending { border-color: var(--sun); background: #FFFBF3; }
+.ap-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ap-head b { font-size: .95rem; }
+.kind { font-size: .72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #EEF3F8; color: var(--ink); }
+.k-publish { background: #FFE8DF; color: #C2410C; } .k-offer { background: #DDF5EF; color: #13795B; }
+.k-spend { background: #FDE7E7; color: var(--bad); } .k-message { background: #E3F0FF; color: var(--info); }
+.ap .blk { white-space: pre-wrap; background: #F5F8FB; border-radius: 10px; padding: 8px 10px; font-size: .86rem; max-height: 200px; overflow: auto; }
+.ap .lb { font-size: .72rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .4px; }
+.ap-st { margin-left: auto; font-size: .76rem; font-weight: 800; }
+.st-ap-published, .st-ap-approved { color: var(--ok); } .st-ap-ready { color: var(--info); } .st-ap-rejected, .st-ap-failed { color: var(--bad); }
+.funnel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.funnel div { text-align: center; background: #F5F8FB; border-radius: 10px; padding: 6px 2px; }
+.funnel b { display: block; font-family: var(--font-display); font-size: 1.15rem; }
+.funnel span { font-size: .68rem; font-weight: 800; color: var(--ink-soft); }
+.lead { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; }
+.lead .nm2 { font-weight: 800; } .lead .nd { grid-column: 1 / -1; font-size: .84rem; color: var(--ink-soft); }
+.lead select { padding: 5px 8px; font-size: .82rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 </style>
 
 <div class="wrap">
@@ -193,6 +222,22 @@ button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
           <div class="row"><button type="submit">Menejerga yuborish</button><button type="button" class="ghost" id="runNow">Siklni hozir boshlash</button></div>
         </form>
       </section>
+      <section class="card goal" id="goalCard">
+        <h2 style="margin:0">Daromad maqsadi</h2>
+        <div class="goal-num"><b id="gTotal">0 $</b><span class="note">/ <span id="gGoal">1 000 000 $</span> · <span id="gPct">0%</span></span></div>
+        <div class="goal-bar" role="progressbar" aria-label="Daromad maqsadiga erishish" aria-valuemin="0" aria-valuemax="100" id="gBarWrap"><i id="gBar" style="width:0"></i></div>
+        <div class="kpis"><div><b id="gMonth">0 $</b><span>So'nggi 30 kun</span></div><div><b id="gWon">0</b><span>Yutilgan mijoz</span></div><div><b id="gPending">0</b><span>Qaroringizni kutmoqda</span></div></div>
+        <div class="prices" id="gSources"></div>
+        <details><summary class="note" style="cursor:pointer;font-weight:800">+ Daromad qo'shish</summary>
+          <form class="form" id="revForm" style="margin-top:10px">
+            <div class="grid2">
+              <label for="rvSource">Manba<select id="rvSource"><option value="mijoz_loyihasi">Mijoz loyihasi</option><option value="katalog">Tayyor loyihalar katalogi</option><option value="konsultatsiya">Konsultatsiya</option><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="boshqa">Boshqa</option></select></label>
+              <label for="rvAmount">Summa, $<input id="rvAmount" type="number" min="1" step="1" required></label>
+            </div>
+            <label for="rvNote">Izoh<input id="rvNote" placeholder="Masalan: Aziz aka — oldindan to'lov 50%"></label>
+            <div class="row"><button type="submit" class="sm">Qo'shish</button></div>
+          </form></details>
+      </section>
       <section class="card solo" id="soloCard">
         <div class="solo-head">
           <img class="solo-avatar" width="84" height="84" alt="Lola, surat ustasi portreti" src="data:image/webp;base64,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">
@@ -220,12 +265,30 @@ button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
     <section class="card">
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" data-tab="team" aria-selected="true">Jamoa</button>
+        <button class="tab" role="tab" data-tab="approvals" aria-selected="false">Qarorlar<span class="badge" id="apBadge" hidden>0</span></button>
+        <button class="tab" role="tab" data-tab="leads" aria-selected="false">Mijozlar</button>
         <button class="tab" role="tab" data-tab="projects" aria-selected="false">Loyihalar</button>
         <button class="tab" role="tab" data-tab="hr" aria-selected="false">HR so'rovlari<span class="badge" id="hrBadge" hidden>0</span></button>
         <button class="tab" role="tab" data-tab="schedule" aria-selected="false">Kunlik rejim</button>
         <button class="tab" role="tab" data-tab="log" aria-selected="false">Jurnal</button>
       </div>
       <div data-panel="team"><div class="agents" id="agents"></div></div>
+      <div data-panel="approvals" hidden>
+        <p class="note" style="margin-top:0">Jamoa tashqariga chiqadigan har bir harakat uchun shu yerda ruxsatingizni so'raydi: post joylash, mijozga taklif, xarajat. Siz tasdiqlamaguncha hech narsa e'lon qilinmaydi.</p>
+        <div class="list" id="approvals"></div></div>
+      <div data-panel="leads" hidden>
+        <div class="funnel" id="funnel"></div>
+        <details class="tk" style="margin-bottom:12px"><summary style="display:block;font-weight:800">+ Yangi mijoz (lid) qo'shish</summary>
+          <form class="form in" id="leadForm" style="padding-top:4px">
+            <div class="grid2">
+              <label for="ldName">Ism<input id="ldName" required placeholder="Masalan: Aziz aka"></label>
+              <label for="ldCh">Kanal<select id="ldCh"><option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="telegram">Telegram</option><option value="tavsiya">Tavsiya</option><option value="boshqa">Boshqa</option></select></label>
+              <label for="ldVal">Taxminiy qiymat, $<input id="ldVal" type="number" min="0" step="1" placeholder="4800"></label>
+            </div>
+            <label for="ldNeed">Ehtiyoji<textarea id="ldNeed" required placeholder="Masalan: Chilonzorda 2 qavatli uy, 6 sotix, konsept va chizmalar"></textarea></label>
+            <div class="row"><button type="submit" class="sm">Qo'shish — Rustam taklif tayyorlaydi</button></div>
+          </form></details>
+        <div class="list" id="leads"></div></div>
       <div data-panel="projects" hidden><div class="list" id="projects"></div></div>
       <div data-panel="hr" hidden><div class="list" id="hr"></div></div>
       <div data-panel="schedule" hidden>
@@ -239,6 +302,7 @@ button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
             <label for="sG2">Sport (gacha)<input type="time" id="sG2"></label>
             <label for="sCycle">Ish sikli, daqiqa<input type="number" id="sCycle" min="1" max="240"></label>
             <label for="sAlways">Kecha-kunduz<select id="sAlways"><option value="0">Yo'q</option><option value="1">Ha</option></select></label>
+            <label for="sContent">Kunlik post (Nilufar)<input type="number" id="sContent" min="0" max="10"></label>
           </div>
           <div class="days" id="sDays"></div>
           <p class="note">Jamoa shu jadval bo'yicha har sikl loyihani bir bosqich oldinga suradi va ish tugaguncha (1 oy bo'lsa ham) davom etadi. Ish vaqtidan tashqari agentlar uyga ketadi.</p>
@@ -273,7 +337,7 @@ const S = { mode: "demo", agents: [], projects: [], hr: [], events: [], schedule
 /* ============================== SAHNA ============================== */
 const scene = $("#scene");
 const ROOMS = [
-  { id: "office", x: 30, y: 30, w: 610, h: 390, floor: "#F2D6AE", label: "Arxitektura bo'limi · Ochiq ofis" },
+  { id: "office", x: 30, y: 30, w: 610, h: 390, floor: "#F2D6AE", label: "Ochiq ofis · loyiha, marketing, savdo" },
   { id: "boss", x: 655, y: 30, w: 250, h: 200, floor: "#E9E1F5", label: "Menejer kabineti" },
   { id: "meeting", x: 920, y: 30, w: 250, h: 200, floor: "#DDEBF7", label: "Majlis xonasi" },
   { id: "kitchen", x: 655, y: 245, w: 250, h: 175, floor: "#F7EEDD", label: "Oshxona", tile: true },
@@ -283,7 +347,7 @@ const ROOMS = [
   { id: "studio", x: 820, y: 470, w: 190, h: 260, floor: "#D9DCE3", label: "Foto studiya" },
   { id: "lobby", x: 1022, y: 470, w: 148, h: 260, floor: "#E6E9EE", label: "Kirish" },
 ];
-const DESKS = [[115,120],[260,120],[405,120],[550,120],[115,280],[260,280],[405,280],[550,280]];
+const DESKS = [[95,120],[210,120],[325,120],[440,120],[555,120],[95,280],[210,280],[325,280],[440,280],[555,280]];
 const SPOTS = {
   meeting: [[985,105],[1045,88],[1105,105],[985,190],[1045,205],[1105,190]],
   kitchen: [[715,345],[765,345],[835,345],[885,345],[740,300],[860,300]],
@@ -336,12 +400,12 @@ function drawScene() {
   // ochiq ofis stollari
   DESKS.forEach(([x, y], i) => {
     const g = el("g", { filter: "url(#soft)" }, scene);
-    el("rect", { x: x - 55, y: y - 30, width: 110, height: 50, rx: 10, fill: "#FFFFFF" }, g);
+    el("rect", { x: x - 50, y: y - 30, width: 100, height: 50, rx: 10, fill: "#FFFFFF" }, g);
     el("rect", { x: x - 22, y: y - 26, width: 44, height: 28, rx: 5, fill: "#2C3E5C" }, g);
     el("rect", { x: x - 18, y: y - 22, width: 36, height: 20, rx: 3, fill: "#6FC7EE", class: "screen", id: "screen" + i }, g);
     el("rect", { x: x - 4, y: y + 2, width: 8, height: 6, fill: "#2C3E5C" }, g);
-    el("rect", { x: x + 28, y: y - 18, width: 16, height: 22, rx: 3, fill: "#F4E3C3" }, g); // chizma rulonlari
-    el("circle", { cx: x - 40, cy: y - 12, r: 7, fill: "#7CC08B" }, g); // gul
+    el("rect", { x: x + 26, y: y - 18, width: 15, height: 22, rx: 3, fill: "#F4E3C3" }, g); // chizma rulonlari
+    el("circle", { cx: x - 37, cy: y - 12, r: 7, fill: "#7CC08B" }, g); // gul
     el("rect", { x: x - 22, y: y + 32, width: 44, height: 30, rx: 12, fill: "#4D5D7A" }, g); // stul
   });
   // menejer stoli
@@ -467,6 +531,10 @@ function makeSprite(a) {
   if (a.role === "photographer") { el("rect", { x: -11, y: -32, width: 22, height: 14, rx: 3, fill: "#23324A" }, hand);
     el("circle", { cx: 0, cy: -25, r: 4.5, fill: "#6FC7EE", stroke: "#fff", "stroke-width": 1.5 }, hand);
     el("path", { d: "M-12 -40 Q0 -30 12 -40", stroke: "#23324A", "stroke-width": 1.5, fill: "none" }, body); } // kamera tasmasi
+  if (a.role === "marketer") { el("rect", { x: 8, y: -36, width: 9, height: 15, rx: 2, fill: "#23324A" }, hand); // telefon
+    el("rect", { x: 9.5, y: -34, width: 6, height: 10, rx: 1, fill: "#FF9E80" }, hand); }
+  if (a.role === "sales") { el("path", { d: "M-12 -58 Q0 -74 12 -58", stroke: "#23324A", "stroke-width": 2.2, fill: "none" }, body); // garnitura
+    el("rect", { x: -14.5, y: -60, width: 5, height: 8, rx: 2, fill: "#23324A" }, body); el("path", { d: "M-12 -53 Q-12 -46 -5 -46", stroke: "#23324A", "stroke-width": 1.5, fill: "none" }, body); }
   if (a.role === "analyst") { el("circle", { cx: -6, cy: -57, r: 6, fill: "none", stroke: "#23324A", "stroke-width": 1.5 }, body);
     el("circle", { cx: 6, cy: -57, r: 6, fill: "none", stroke: "#23324A", "stroke-width": 1.5 }, body); }
   // ism
@@ -573,7 +641,8 @@ function tick(now) {
     const w = +sp.br.getAttribute("width") || 80; let lvl = 0;
     while (placed.some((o) => o.lvl === lvl && Math.abs(o.x - sp.x) < (o.w + w) / 2 + 4 && Math.abs(o.y - sp.y) < 70)) lvl++;
     placed.push({ x: sp.x, y: sp.y, w, lvl });
-    if (sp.lvl !== lvl) { sp.lvl = lvl; sp.bub.setAttribute("transform", `translate(0,${-104 - 27 * lvl})`); }
+    const dx = Math.round(Math.max(6 + w / 2 - sp.x, Math.min(0, 1194 - w / 2 - sp.x))); // sahna chetidan chiqmasin
+    if (sp.lvl !== lvl || sp.dx !== dx) { sp.lvl = lvl; sp.dx = dx; sp.bub.setAttribute("transform", `translate(${dx},${-104 - 27 * lvl})`); }
   });
   requestAnimationFrame(tick);
 }
@@ -644,7 +713,7 @@ function renderHR() {
   }).join("");
   document.querySelectorAll("[data-hr]").forEach((btn) => btn.addEventListener("click", () => decideHR(btn.dataset.hr, btn.dataset.ok === "1")));
 }
-const ROLE_UZ = { mep: "Muhandislik tarmoqlari (OV/VK/EL)", landscape: "Landshaft dizayner", visualizer: "3D vizualizator", architect: "Konsept arxitektor",
+const ROLE_UZ = { marketer: "Marketolog", sales: "Sotuv menejeri", content: "Kontent-meyker", mep: "Muhandislik tarmoqlari (OV/VK/EL)", landscape: "Landshaft dizayner", visualizer: "3D vizualizator", architect: "Konsept arxitektor",
   interior: "Interyer dizayner", estimator: "Smeta mutaxassisi", drafter: "Chizmachi", structural: "Konstruktor", analyst: "Analitik" };
 
 function renderLog() {
@@ -657,7 +726,7 @@ function renderSchedule() {
   $("#sStart").value = s.work_start; $("#sEnd").value = s.work_end;
   $("#sL1").value = s.lunch?.[0] || ""; $("#sL2").value = s.lunch?.[1] || "";
   $("#sG1").value = s.gym?.[0] || ""; $("#sG2").value = s.gym?.[1] || "";
-  $("#sCycle").value = s.cycle_minutes; $("#sAlways").value = s.always_on ? "1" : "0";
+  $("#sCycle").value = s.cycle_minutes; $("#sAlways").value = s.always_on ? "1" : "0"; $("#sContent").value = s.content_per_day ?? 1;
   $("#sDays").innerHTML = DAYS.map((d, i) => `<label for="d${i}"><input type="checkbox" id="d${i}" ${s.work_days.includes(i + 1) ? "checked" : ""}>${d}</label>`).join("");
 }
 
@@ -667,7 +736,7 @@ function renderHeader() {
   $("#modeChip").classList.toggle("demo", !real);
   $("#dayChip").textContent = DAY_UZ[S.day] || S.day;
 }
-function renderAll() { renderHeader(); renderAgents(); renderProjects(); renderHR(); renderLog(); S.agents.forEach(syncSprite); }
+function renderAll() { renderHeader(); renderAgents(); renderProjects(); renderHR(); renderLog(); renderBiz(); S.agents.forEach(syncSprite); }
 
 setInterval(() => { $("#clock").textContent = new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }); }, 1000);
 
@@ -679,7 +748,7 @@ async function api(path, opts = {}) {
 }
 async function loadLive() {
   const st = await api("/api/state");
-  Object.assign(S, { mode: "live", serverMode: st.mode, agents: st.agents, projects: st.projects, hr: st.hr, events: st.events, schedule: st.schedule, day: st.day_state });
+  Object.assign(S, { mode: "live", serverMode: st.mode, agents: st.agents, projects: st.projects, hr: st.hr, events: st.events, schedule: st.schedule, day: st.day_state, biz: st.business });
   $("#teamName").textContent = st.team.name + " · 1-otdel";
   renderAll(); renderSchedule();
 }
@@ -695,6 +764,7 @@ function connectWS() {
       if (DR.id === msg.agent.id) refreshDrawer();
     } else if (msg.type === "event") { S.events.unshift(msg); renderLog(); if (DR.id && msg.agent_id === DR.id) refreshDrawer(); }
     else if (msg.type === "projects_changed" || msg.type === "hr_changed") { loadLive(); refreshDrawer(); }
+    else if (msg.type === "approvals_changed" || msg.type === "business_changed") loadBiz();
   };
   ws.onclose = () => setTimeout(connectWS, 3000);
 }
@@ -714,8 +784,10 @@ function demoInit() {
     demoAgent("ag_es", "Sardor", "estimator", "Smeta mutaxassisi", "#9B6BDF", 72),
     demoAgent("ag_dr", "Aziza", "drafter", "Chizmachi (AR bo'limi)", "#F06B4F"),
     demoAgent("ag_st", "Otabek", "structural", "Konstruktor muhandis (KJ)", "#3FB6C6"),
+    demoAgent("ag_mk", "Nilufar", "marketer", "Marketolog (Instagram · YouTube)", "#FF7A59", 84),
+    demoAgent("ag_sl", "Rustam", "sales", "Sotuv menejeri", "#2BAE9B", 83),
   ];
-  S.schedule = { work_start: "09:00", work_end: "18:00", lunch: ["13:00", "14:00"], gym: ["17:00", "17:30"], cycle_minutes: 30, always_on: false, work_days: [1, 2, 3, 4, 5, 6] };
+  S.schedule = { work_start: "09:00", work_end: "18:00", lunch: ["13:00", "14:00"], gym: ["17:00", "17:30"], cycle_minutes: 30, always_on: false, content_per_day: 1, work_days: [1, 2, 3, 4, 5, 6] };
   S.events = []; S.hr = []; S.projects = [];
   D.nextLunch = Date.now() + 95000;
   demoLog("Demo rejim: ofis brauzerda simulyatsiya qilinmoqda. Haqiqiy ish uchun serverni ishga tushiring.");
@@ -723,6 +795,8 @@ function demoInit() {
   renderAll(); renderSchedule();
   setInterval(demoAmbient, 4000);
   setInterval(demoCycle, 7000);
+  setTimeout(demoContentTick, 9000); setInterval(demoContentTick, 45000);
+  setTimeout(() => demoAddLead({ name: "Aziz aka (namuna)", channel: "instagram", need: "Chilonzorda 2 qavatli uy, 6 sotix — konsept va chizmalar", value: 4800 }), 14000);
 }
 function demoLog(message, agent_id = null) { S.events.unshift({ ts: Date.now() / 1000, message, agent_id }); renderLog(); }
 function setA(id, status, activity, zone) {
@@ -732,7 +806,8 @@ function setA(id, status, activity, zone) {
 }
 const DEMO_TASKS = {
   architect: "Hajmiy-rejaviy yechim", interior: "Interyer konsepsiyasi", drafter: "Qavat rejalari (AR-1…AR-6)",
-  structural: "Konstruktiv sxema, seysmiklik 8 ball", estimator: "Dastlabki smeta", mep: "Isitish va suv ta'minoti sxemasi",
+  structural: "Konstruktiv sxema, seysmiklik 8 ball", estimator: "Dastlabki smeta",
+  marketer: "Loyiha bo'yicha Instagram/YouTube kontent rejasi", sales: "Xizmat paketlari va narxlar", mep: "Isitish va suv ta'minoti sxemasi",
   landscape: "Hovli obodonlashtirish", visualizer: "Fasad renderlari uchun sahna",
 };
 function demoCommand(title, brief, budget) {
@@ -782,7 +857,9 @@ function demoCycle() {
     setA(mgr.id, "meeting", "Natijalarni tekshirmoqda", "meeting");
     setTimeout(() => {
       p.tasks.filter((t) => t.status === "reviewed").forEach((t) => {
-        if (t.score >= 75 || t.revisions >= 3) { t.status = "accepted"; const w = S.agents.find((a) => a.id === t.agent_id); if (w) w.tasks_done++; demoLog(`Qabul qilindi: «${t.title}»`); }
+        if (t.score >= 75 || t.revisions >= 3) { t.status = "accepted"; const w = S.agents.find((a) => a.id === t.agent_id); if (w) w.tasks_done++; demoLog(`Qabul qilindi: «${t.title}»`);
+          if (w && w.role === "marketer") demoApproval(w, "publish", "instagram", `${p.title}: loyiha posti`, DEMO_POSTS[0].caption, DEMO_POSTS[0].prompt, "Faraz: 3–8 ming qamrov, 5–15 ta DM");
+          if (w && w.role === "sales") demoApproval(w, "offer", "boshqa", "Yangi xizmat paketlari va narxlar", "Konsept — 900 $\nStandart (konsept + AR chizmalar) — 2 400 $\nTo'liq (+ interyer + smeta) — 4 800 $\n\nNarx asosi: maydon, bosqichlar soni, muddat.", "", "Narxlar sahifasi va DM javoblari uchun"); }
         else { t.status = "revision"; t.revisions++; t.score = null; demoLog(`Qayta ishlashga: «${t.title}» — kamchiliklarni tuzatish`); }
       });
       S.agents.forEach((w) => { if (w.strikes >= 2 && !S.hr.some((r) => r.agent_id === w.id)) {
@@ -867,7 +944,7 @@ async function decideHR(id, ok) {
 $("#schedForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const s = { work_start: $("#sStart").value, work_end: $("#sEnd").value, lunch: [$("#sL1").value, $("#sL2").value], gym: [$("#sG1").value, $("#sG2").value],
-    cycle_minutes: +$("#sCycle").value, always_on: $("#sAlways").value === "1", work_days: DAYS.map((_, i) => i + 1).filter((d) => $("#d" + (d - 1)).checked) };
+    cycle_minutes: +$("#sCycle").value, always_on: $("#sAlways").value === "1", content_per_day: +$("#sContent").value, work_days: DAYS.map((_, i) => i + 1).filter((d) => $("#d" + (d - 1)).checked) };
   if (S.mode === "live") S.schedule = await api("/api/teams/arxitektura/schedule", { method: "PUT", body: JSON.stringify(s) });
   else S.schedule = { ...S.schedule, ...s };
   demoLog && S.mode !== "live" && demoLog("Kunlik rejim yangilandi.");
@@ -1071,6 +1148,8 @@ const DEMO_OUT = {
   estimator: "Smeta (dastlabki):\n• Poydevor va karkas — 38 400 $\n• Tom va fasad — 21 900 $\n• Muhandislik tarmoqlari — 14 600 $\n• Pardozlash — 27 300 $\nJami: 102 200 $ (±10%)",
   drafter: "Chizmalar ro'yxati: AR-1 bosh reja, AR-2/3 qavat rejalari, AR-4 kesim 1-1, AR-5/6 fasadlar.\nO'lchamlar o'q tizimi A–D / 1–5, qadam 4.2 m.",
   structural: "Konstruktiv sxema: monolit temir-beton karkas, ustun 400×400, yopma 200 mm.\nSeysmiklik 8 ball (ShNQ 2.01.03) hisobga olindi, antiseysmik kamar har qavatda.",
+  marketer: "[Instagram] Post matni:\nUyingiz loyihasi 3 haftada — konsept, chizmalar, smeta bir jamoada 🏡\nBepul maslahat uchun DM yozing 📩\n#arxitektura #uyloyiha #toshkent\n\nHiggsfield prompti: Photoreal modern Uzbek courtyard house, golden hour, 35mm",
+  sales: "Tijoriy taklif:\nAssalomu alaykum! Ehtiyojingizni o'rgandik. Taklifimiz — «Standart» paket: konsept + AR chizmalar, 2 400 $, muddat 3 hafta. Keyingi qadam: 20 daqiqalik qo'ng'iroq.",
   analyst: "Normativ tekshiruv: evakuatsiya yo'llari kengligi, insolyatsiya, yong'in oralig'i — muvofiq; 2 band qo'shimcha tekshiruv talab qiladi.",
 };
 function demoDirect(a, body) {
@@ -1108,6 +1187,182 @@ function demoDecideTask(id, accept, fb) {
   if (accept) { t.status = "accepted"; if (a) a.tasks_done++; demoLog(`Ega qabul qildi: «${t.title}»`, t.agent_id); renderAgents(); }
   else { t.revisions++; t.status = "revision"; t.score = null; t.instructions += `\n\n[EGA IZOHI #${t.revisions}]: ${fb || "Qayta ishlang."}`;
     demoLog(`Ega qayta ishlashga qaytardi: «${t.title}»`, t.agent_id); setTimeout(() => demoRunDirect(t), 800); }
+}
+
+/* ============================== BIZNES: daromad, qarorlar, mijozlar ============================== */
+S.biz = { goal: 1000000, total: 0, last_30_days: 0, by_source: [], funnel: { new: 0, contacted: 0, proposal: 0, won: 0, lost: 0 }, leads: [], revenue: [], approvals: [], channels: { instagram: false, youtube: false } };
+const KIND_UZ = { publish: "📣 Post", offer: "💼 Taklif", spend: "💸 Xarajat", message: "✉️ Xabar", other: "Boshqa" };
+const STAGE_UZ = { new: "Yangi", contacted: "Aloqada", proposal: "Taklif", won: "Yutildi", lost: "Yo'qotildi" };
+const SRC_UZ = { mijoz_loyihasi: "Mijoz loyihasi", katalog: "Katalog", konsultatsiya: "Konsultatsiya", instagram: "Instagram", youtube: "YouTube", boshqa: "Boshqa" };
+const AP_ST = { pending: "Kutmoqda", approved: "Tasdiqlandi", published: "Joylandi", ready: "Qo'lda joylashga tayyor", rejected: "Rad etildi", failed: "Xato" };
+const money = (n) => Math.round(n || 0).toLocaleString("ru-RU").replace(/,/g, " ") + " $";
+const apOpen = {}; // tahrir qilinayotgan kartalar qayta chizilmasin
+
+async function loadBiz() {
+  if (S.mode !== "live") { renderBiz(); return; }
+  try { S.biz = await api("/api/teams/arxitektura/business"); } catch (e) { return; }
+  renderBiz();
+}
+function bizTotals() {
+  const b = S.biz;
+  if (S.mode === "live") return b;
+  const total = b.revenue.reduce((s, r) => s + r.amount, 0);
+  const by = {}; b.revenue.forEach((r) => by[r.source] = (by[r.source] || 0) + r.amount);
+  const funnel = { new: 0, contacted: 0, proposal: 0, won: 0, lost: 0 }; b.leads.forEach((l) => funnel[l.stage]++);
+  return { ...b, total, last_30_days: b.revenue.filter((r) => r.ts > Date.now() / 1000 - 30 * 86400).reduce((s, r) => s + r.amount, 0),
+    by_source: Object.entries(by).map(([source, amount]) => ({ source, amount })).sort((x, y) => y.amount - x.amount), funnel };
+}
+function renderBiz() {
+  const b = bizTotals(), pct = Math.min(100, b.total / b.goal * 100);
+  $("#gTotal").textContent = money(b.total); $("#gGoal").textContent = money(b.goal);
+  $("#gPct").textContent = (pct < 1 && pct > 0 ? pct.toFixed(2) : pct.toFixed(1)) + "%";
+  $("#gBar").style.width = pct + "%"; $("#gBarWrap").setAttribute("aria-valuenow", pct.toFixed(1));
+  $("#gMonth").textContent = money(b.last_30_days); $("#gWon").textContent = b.funnel.won;
+  const pending = b.approvals.filter((a) => a.status === "pending");
+  $("#gPending").textContent = pending.length;
+  const bd = $("#apBadge"); bd.textContent = pending.length; bd.hidden = !pending.length;
+  $("#gSources").innerHTML = b.by_source.length ? b.by_source.map((x) => `<span>${esc(SRC_UZ[x.source] || x.source)} <b>${money(x.amount)}</b></span>`).join("")
+    : `<span class="note" style="border:0;background:none;padding:0">Hali daromad yo'q — birinchi mijoz yoki birinchi post bilan boshlanadi.</span>`;
+  renderApprovals(b); renderLeads(b);
+}
+function renderApprovals(b) {
+  const box = $("#approvals");
+  if (box.contains(document.activeElement) && box.querySelector(".ap.pending")) return; // ega yozayotganda halaqit bermaymiz
+  if (!b.approvals.length) { box.innerHTML = `<div class="empty">Hozircha so'rov yo'q. Nilufar har kuni post tayyorlaydi, Rustam esa har bir yangi mijoz uchun taklif yozadi — ular shu yerga keladi.</div>`; return; }
+  const ch = b.channels || {};
+  box.innerHTML = b.approvals.map((a) => {
+    const ag = a.agent_name || (S.agents.find((x) => x.id === a.agent_id) || {}).name || "Menejer";
+    const chOk = ch[a.channel];
+    if (a.status !== "pending") return `<div class="ap"><div class="ap-head"><span class="kind k-${esc(a.kind)}">${KIND_UZ[a.kind] || esc(a.kind)}</span><b>${esc(a.title)}</b>
+        <span class="ap-st st-ap-${esc(a.status)}">${esc(AP_ST[a.status] || a.status)}</span></div>
+        <div class="note">${esc(ag)} · ${esc(a.channel)}${a.result ? " · " + esc(a.result) : ""}${a.owner_note ? " · Izohingiz: " + esc(a.owner_note) : ""}</div>
+        ${["ready", "approved"].includes(a.status) ? `<div class="row"><button class="ghost sm" data-copy="${a.id}">Matnni nusxa olish</button></div>` : ""}</div>`;
+    return `<div class="ap pending" data-ap="${a.id}">
+      <div class="ap-head"><span class="kind k-${esc(a.kind)}">${KIND_UZ[a.kind] || esc(a.kind)}</span><b>${esc(a.title)}</b><span class="ap-st" style="color:var(--sun-deep)">Qaroringiz kerak</span></div>
+      <div class="note">Tayyorladi: ${esc(ag)} · Kanal: ${esc(a.channel)}${a.kind === "publish" ? (chOk ? " (ulangan — tasdiqlasangiz avtomatik joylanadi)" : " (ulanmagan — tasdiqlangach qo'lda joylaysiz)") : ""}</div>
+      <label for="apc_${a.id}">Matn (tahrirlashingiz mumkin)<textarea id="apc_${a.id}">${esc(a.content)}</textarea></label>
+      ${a.media_prompt ? `<div><div class="lb">Rasm/video prompti (Higgsfield)</div><div class="blk">${esc(a.media_prompt)}</div>
+        <div class="row" style="margin-top:6px"><button type="button" class="ghost sm" data-lola="${a.id}">Lolaga buyruq matnini nusxa olish</button></div></div>` : ""}
+      ${a.kind === "publish" ? `<label for="apm_${a.id}">Media havolasi (Lola yaratgan rasm/video URL)<input id="apm_${a.id}" placeholder="https://…" value="${esc(a.media_url || "")}"></label>` : ""}
+      <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b style="font-size:.9rem">${esc(a.cost || "0")}</b><span>Xarajat</span></div><div><b style="font-size:.9rem">${esc((a.expected || "—").split("\n")[0])}</b><span>Kutilgan natija</span></div></div>
+      <label for="apn_${a.id}">Izoh (rad etsangiz — xodim shunga qarab qayta tayyorlaydi)<input id="apn_${a.id}" placeholder="Masalan: birinchi qatorni qisqartiring"></label>
+      <div class="row"><button class="ok sm" data-apd="1" data-id="${a.id}">Tasdiqlash</button><button class="no sm" data-apd="0" data-id="${a.id}">Rad etish</button></div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-apd]").forEach((btn) => btn.addEventListener("click", () => decideApproval(btn.dataset.id, btn.dataset.apd === "1")));
+  box.querySelectorAll("[data-lola]").forEach((btn) => btn.addEventListener("click", () => {
+    const a = b.approvals.find((x) => x.id === btn.dataset.lola);
+    copyText(`Lolaga vazifa: ${a.title} uchun surat. Prompt: ${a.media_prompt}`, btn);
+  }));
+  box.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyText(b.approvals.find((x) => x.id === btn.dataset.copy).content, btn)));
+}
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); btn.textContent = "Nusxalandi ✓"; } catch (e) { btn.textContent = "Nusxa olinmadi — matnni qo'lda belgilang"; }
+}
+async function decideApproval(id, approve) {
+  const note = ($("#apn_" + id) || {}).value || "", media_url = ($("#apm_" + id) || {}).value || "", content = ($("#apc_" + id) || {}).value;
+  if (!approve && !note.trim() && !confirm("Izohsiz rad etasizmi? Izoh bo'lsa, xodim shunga qarab qayta tayyorlaydi.")) return;
+  document.activeElement && document.activeElement.blur();
+  try {
+    if (S.mode === "live") { await api(`/api/approvals/${id}`, { method: "POST", body: JSON.stringify({ approve, note, media_url, content }) }); await loadBiz(); }
+    else demoDecideApproval(id, approve, note, media_url, content);
+  } catch (err) { alert("Saqlanmadi: " + err.message); }
+}
+function renderLeads(b) {
+  $("#funnel").innerHTML = Object.keys(STAGE_UZ).map((k) => `<div><b>${b.funnel[k] || 0}</b><span>${STAGE_UZ[k]}</span></div>`).join("");
+  const box = $("#leads");
+  if (box.contains(document.activeElement)) return;
+  box.innerHTML = b.leads.length ? b.leads.map((l) => `<div class="lead"><span class="nm2">${esc(l.name)} <span class="note">· ${esc(l.channel)}${l.value ? " · " + money(l.value) : ""}</span></span>
+      <select aria-label="${esc(l.name)} bosqichi" data-lead="${l.id}">${Object.entries(STAGE_UZ).map(([k, v]) => `<option value="${k}" ${l.stage === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <span class="nd">${esc(l.need)}</span></div>`).join("")
+    : `<div class="empty">Mijozlar hali yo'q. Instagram/YouTube'dan DM yozgan har bir odamni shu yerga qo'shing — Rustam unga tijoriy taklif tayyorlaydi va yuborishdan oldin sizdan so'raydi.</div>`;
+  box.querySelectorAll("[data-lead]").forEach((sel) => sel.addEventListener("change", async () => {
+    try {
+      if (S.mode === "live") { await api(`/api/leads/${sel.dataset.lead}`, { method: "PATCH", body: JSON.stringify({ stage: sel.value }) }); sel.blur(); await loadBiz(); }
+      else { demoLeadStage(sel.dataset.lead, sel.value); sel.blur(); }
+    } catch (err) { alert("Saqlanmadi: " + err.message); }
+  }));
+}
+$("#leadForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { name: $("#ldName").value.trim(), channel: $("#ldCh").value, need: $("#ldNeed").value.trim(), value: +$("#ldVal").value || 0 };
+  if (S.mode === "live") { await api("/api/teams/arxitektura/leads", { method: "POST", body: JSON.stringify(body) }); await loadBiz(); }
+  else demoAddLead(body);
+  e.target.reset(); document.activeElement && document.activeElement.blur(); renderBiz();
+});
+$("#revForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { source: $("#rvSource").value, amount: +$("#rvAmount").value, note: $("#rvNote").value };
+  if (S.mode === "live") { await api("/api/teams/arxitektura/revenue", { method: "POST", body: JSON.stringify(body) }); await loadBiz(); }
+  else { S.biz.revenue.unshift({ ...body, id: "rv" + Date.now(), ts: Date.now() / 1000 }); demoLog(`💰 Daromad: +${money(body.amount)} (${SRC_UZ[body.source]})`); renderBiz(); }
+  e.target.reset();
+});
+
+// Demo: kontent va savdo liniyalari brauzerda
+const DEMO_POSTS = [
+  { title: "Oldin/keyin: eski hovli → zamonaviy uy", channel: "instagram", caption: "Eski hovli → zamonaviy oilaviy uy 🏡\nKonsept, chizmalar va smeta — bir jamoada, 3 haftada.\nUyingiz loyihasi uchun bepul maslahat: DM yozing 📩\n(Tasvir AI yordamida yaratilgan)\n#arxitektura #uyloyiha #toshkent #interyer", prompt: "Photoreal before-and-after of an old Tashkent courtyard turned into a modern two-story family house, warm brick and walnut wood, golden hour, 35mm lens" },
+  { title: "Uy qurishda 5 ta qimmat xato (Shorts)", channel: "youtube", caption: "Uy qurishda eng ko'p uchraydigan 5 xato va ularning narxi 💸\nTo'liq tahlil va bepul maslahat — tavsifdagi havola orqali.\n#uyqurish #arxitektura #shorts", prompt: "Cinematic vertical shot, architect at a construction site at sunrise reviewing blueprints, dust in light rays, handheld 24mm" },
+  { title: "6 sotixga 4 yotoqxonali uy: 3 variant", channel: "instagram", caption: "6 sotixga 4 yotoqxona sig'adimi? Ha — mana 3 variant 👇\nQaysi biri yoqdi? Izohda raqamini yozing!\n#uyloyiha #6sotix #arxitektura", prompt: "Top-down architectural model of three compact family house layouts on small plots, soft studio light, clean white background" },
+];
+let demoPostN = 0;
+function demoApproval(ag, kind, channel, title, content, media_prompt, expected, extra = {}) {
+  S.biz.approvals.unshift({ id: "ap" + Date.now() + Math.random().toString(16).slice(2, 6), agent_id: ag.id, agent_name: ag.name, kind, channel, title, content, media_prompt,
+    media_url: "", cost: kind === "publish" ? "Rasm ~2 kredit (Lola aniq narxni aytadi)" : "0", expected, status: "pending", ...extra });
+  demoLog(`🛎️ ${ag.name} ruxsat so'radi: ${title}`, ag.id); renderBiz();
+}
+function demoContentTick() {
+  if (S.day !== "work") return;
+  const mk = S.agents.find((a) => a.role === "marketer"), an = S.agents.find((a) => a.role === "analyst");
+  if (!mk || mk.status === "working" || S.biz.approvals.some((a) => a.status === "pending" && a.kind === "publish" && a.agent_id === mk.id)) return;
+  const post = DEMO_POSTS[demoPostN++ % DEMO_POSTS.length];
+  setA(mk.id, "working", `Kontent: ${shortText(post.title, 22)}`, "desk"); demoLog(`${mk.name} kunlik post ustida ishlamoqda: «${post.title}»`, mk.id);
+  setTimeout(() => {
+    setA(mk.id, "idle", "Navbatdagi vazifani kutmoqda", "desk");
+    setA(an.id, "reviewing", "Postni tekshirmoqda", "desk");
+    setTimeout(() => {
+      setA(an.id, "idle", "Navbatdagi ishni kutmoqda", "desk"); mk.tasks_done++;
+      demoApproval(mk, "publish", post.channel, post.title, post.caption, post.prompt, `Faraz: 2–6 ming qamrov, 3–10 ta DM\nAnalitik bahosi: ${80 + Math.floor(Math.random() * 15)}/100`);
+    }, 3500);
+  }, 6000);
+}
+function demoAddLead(body) {
+  const l = { id: "ld" + Date.now(), ...body, stage: "contacted" }; S.biz.leads.unshift(l);
+  const sl = S.agents.find((a) => a.role === "sales"), an = S.agents.find((a) => a.role === "analyst");
+  demoLog(`Yangi mijoz: ${l.name} (${l.channel})`); renderBiz();
+  if (!sl) return;
+  setA(sl.id, "working", `Taklif: ${shortText(l.name, 18)}`, "desk");
+  setTimeout(() => {
+    setA(sl.id, "idle", "Navbatdagi vazifani kutmoqda", "desk"); setA(an.id, "reviewing", "Taklifni tekshirmoqda", "desk");
+    setTimeout(() => {
+      setA(an.id, "idle", "Navbatdagi ishni kutmoqda", "desk"); sl.tasks_done++;
+      const price = l.value || 2400;
+      demoApproval(sl, "offer", l.channel, `Tijoriy taklif: ${l.name}`, `Assalomu alaykum, ${l.name}!\nSo'rovingiz: ${l.need}\n\nTaklifimiz: «${price >= 4000 ? "To'liq" : "Standart"}» paket — ${money(price)}.\nTarkibi: konsept, AR chizmalar${price >= 4000 ? ", interyer va smeta" : ""}. Muddat: 3–5 hafta.\nKeyingi qadam: 20 daqiqalik qo'ng'iroq — qachon qulay?`, "", `Taxminiy shartnoma qiymati: ${money(price)}`, { lead_id: l.id });
+    }, 3500);
+  }, 6000);
+}
+function demoLeadStage(id, stage) {
+  const l = S.biz.leads.find((x) => x.id === id); if (!l) return;
+  l.stage = stage;
+  if (stage === "won" && l.value && !S.biz.revenue.some((r) => r.lead_id === id)) {
+    S.biz.revenue.unshift({ id: "rv" + Date.now(), source: "mijoz_loyihasi", amount: l.value, note: `Shartnoma: ${l.name}`, lead_id: id, ts: Date.now() / 1000 });
+    demoLog(`💰 Shartnoma imzolandi: ${l.name} — +${money(l.value)}`);
+  }
+  renderBiz();
+}
+function demoDecideApproval(id, approve, note, media_url, content) {
+  const a = S.biz.approvals.find((x) => x.id === id); if (!a) return;
+  if (content) a.content = content; a.owner_note = note; a.media_url = media_url;
+  if (!approve) {
+    a.status = "rejected"; demoLog(`Ega rad etdi: ${a.title}${note ? " — " + note : ""}`, a.agent_id);
+    const ag = S.agents.find((x) => x.id === a.agent_id);
+    if (note && ag) setTimeout(() => { setA(ag.id, "working", "Izoh bo'yicha qayta tayyorlamoqda", "desk");
+      setTimeout(() => { setA(ag.id, "idle", "Navbatdagi vazifani kutmoqda", "desk");
+        demoApproval(ag, a.kind, a.channel, a.title + " (2-variant)", a.content + `\n\n[Izohingiz hisobga olindi: ${note}]`, a.media_prompt, a.expected, { lead_id: a.lead_id }); }, 5000); }, 800);
+  } else if (a.kind === "publish") { a.status = "ready"; a.result = "Demo: kanal ulanmagan — matnni nusxa olib, qo'lda joylang."; demoLog(`✅ Tasdiqlandi: ${a.title}`, a.agent_id); }
+  else { a.status = "approved"; a.result = a.kind === "offer" ? "Taklifni mijozga yuboring." : "Tasdiqlandi.";
+    if (a.lead_id) { const l = S.biz.leads.find((x) => x.id === a.lead_id); if (l) l.stage = "proposal"; }
+    demoLog(`✅ Tasdiqlandi: ${a.title}`, a.agent_id); }
+  renderBiz();
 }
 
 /* ============================== START ============================== */

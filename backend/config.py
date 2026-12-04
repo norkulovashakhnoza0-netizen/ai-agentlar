@@ -31,3 +31,6 @@ QUALITY_PASS_SCORE = 75
 FIRE_WARNING_STRIKES = 3
 # Bitta vazifa necha marta qayta ishlanishi mumkin
 MAX_REVISIONS = 3
+
+# Biznes maqsadi (AQSh dollari) — boshqaruv panelidagi progress shu songa nisbatan ko'rsatiladi
+REVENUE_GOAL = float(os.getenv("AIK_REVENUE_GOAL", "1000000"))
