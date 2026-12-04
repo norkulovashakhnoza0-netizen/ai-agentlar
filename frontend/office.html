@@ -267,6 +267,7 @@ button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
         <button class="tab" role="tab" data-tab="team" aria-selected="true">Jamoa</button>
         <button class="tab" role="tab" data-tab="approvals" aria-selected="false">Qarorlar<span class="badge" id="apBadge" hidden>0</span></button>
         <button class="tab" role="tab" data-tab="leads" aria-selected="false">Mijozlar</button>
+        <button class="tab" role="tab" data-tab="series" aria-selected="false">Seriallar</button>
         <button class="tab" role="tab" data-tab="projects" aria-selected="false">Loyihalar</button>
         <button class="tab" role="tab" data-tab="hr" aria-selected="false">HR so'rovlari<span class="badge" id="hrBadge" hidden>0</span></button>
         <button class="tab" role="tab" data-tab="schedule" aria-selected="false">Kunlik rejim</button>
@@ -289,6 +290,21 @@ button.sm { padding: 6px 11px; font-size: .82rem; border-radius: 10px; }
             <div class="row"><button type="submit" class="sm">Qo'shish — Rustam taklif tayyorlaydi</button></div>
           </form></details>
         <div class="list" id="leads"></div></div>
+      <div data-panel="series" hidden>
+        <p class="note" style="margin-top:0">Serial — ketma-ket qismlar: har biri ilgak bilan boshlanib, ochiq yakun bilan tugaydi. Tomoshabin keyingi qismni kutadi va obunachi bo'ladi. Ssenariynavis qismlarni birma-bir yozadi, Malika tekshiradi, har qism kredit narxi bilan sizdan ruxsat so'raydi. Keyingi qism faqat oldingisi bo'yicha qaror qilganingizdan keyin yoziladi.</p>
+        <details class="tk" style="margin-bottom:12px"><summary style="display:block;font-weight:800">+ Yangi serial boshlash</summary>
+          <form class="form in" id="seriesForm" style="padding-top:4px">
+            <label for="srTitle">Serial nomi<input id="srTitle" required placeholder="Masalan: Hovlidan saroygacha"></label>
+            <label for="srPremise">G'oya — nima haqida, kim qahramon<textarea id="srPremise" required placeholder="Masalan: oddiy oila eski hovlisini 30 kunda zamonaviy uyga aylantiradi; har qismda bitta bosqich va bitta muammo"></textarea></label>
+            <div class="grid2">
+              <label for="srFormat">Format<select id="srFormat"><option value="shorts">YouTube Shorts · 9:16</option><option value="reels">Instagram Reels · 9:16</option><option value="long">YouTube video · 16:9</option></select></label>
+              <label for="srEp">Qismlar soni<input id="srEp" type="number" min="1" max="100" value="10"></label>
+              <label for="srModel">Video modeli<select id="srModel"><option value="magi_2">MAGI-2 — ~25 kr / 10 s</option><option value="seedance_2_5">Seedance 2.5 — ~70 kr / 10 s</option></select></label>
+              <label for="srCad">Har necha kunda<input id="srCad" type="number" min="0.5" max="14" step="0.5" value="1"></label>
+            </div>
+            <div class="row"><button type="submit" class="sm">Serialni boshlash</button></div>
+          </form></details>
+        <div class="list" id="seriesList"></div></div>
       <div data-panel="projects" hidden><div class="list" id="projects"></div></div>
       <div data-panel="hr" hidden><div class="list" id="hr"></div></div>
       <div data-panel="schedule" hidden>
@@ -713,7 +729,7 @@ function renderHR() {
   }).join("");
   document.querySelectorAll("[data-hr]").forEach((btn) => btn.addEventListener("click", () => decideHR(btn.dataset.hr, btn.dataset.ok === "1")));
 }
-const ROLE_UZ = { marketer: "Marketolog", sales: "Sotuv menejeri", content: "Kontent-meyker", mep: "Muhandislik tarmoqlari (OV/VK/EL)", landscape: "Landshaft dizayner", visualizer: "3D vizualizator", architect: "Konsept arxitektor",
+const ROLE_UZ = { screenwriter: "Ssenariynavis (video seriallar)", marketer: "Marketolog", sales: "Sotuv menejeri", content: "Kontent-meyker", mep: "Muhandislik tarmoqlari (OV/VK/EL)", landscape: "Landshaft dizayner", visualizer: "3D vizualizator", architect: "Konsept arxitektor",
   interior: "Interyer dizayner", estimator: "Smeta mutaxassisi", drafter: "Chizmachi", structural: "Konstruktor", analyst: "Analitik" };
 
 function renderLog() {
@@ -796,6 +812,7 @@ function demoInit() {
   setInterval(demoAmbient, 4000);
   setInterval(demoCycle, 7000);
   setTimeout(demoContentTick, 9000); setInterval(demoContentTick, 45000);
+  setTimeout(() => demoCreateSeries({ title: "Hovlidan saroygacha (namuna)", premise: "Oddiy oila eski hovlisini 30 kunda zamonaviy uyga aylantiradi", format: "shorts", episodes: 8, model: "magi_2", cadence_days: 1 }), 20000);
   setTimeout(() => demoAddLead({ name: "Aziz aka (namuna)", channel: "instagram", need: "Chilonzorda 2 qavatli uy, 6 sotix — konsept va chizmalar", value: 4800 }), 14000);
 }
 function demoLog(message, agent_id = null) { S.events.unshift({ ts: Date.now() / 1000, message, agent_id }); renderLog(); }
@@ -1223,8 +1240,39 @@ function renderBiz() {
   const bd = $("#apBadge"); bd.textContent = pending.length; bd.hidden = !pending.length;
   $("#gSources").innerHTML = b.by_source.length ? b.by_source.map((x) => `<span>${esc(SRC_UZ[x.source] || x.source)} <b>${money(x.amount)}</b></span>`).join("")
     : `<span class="note" style="border:0;background:none;padding:0">Hali daromad yo'q — birinchi mijoz yoki birinchi post bilan boshlanadi.</span>`;
-  renderApprovals(b); renderLeads(b);
+  renderApprovals(b); renderLeads(b); renderSeries(b);
 }
+const EP_ST = (e) => e.task_status === "assigned" || e.task_status === "revision" ? ["Yozilmoqda", "s-wait"] : e.task_status === "delivered" ? ["Tekshiruvda", "s-wait"]
+  : e.approval === "pending" ? ["Qaroringiz kerak", "s-need"] : e.approval === "published" ? ["Joylandi", "s-ok"]
+  : ["ready", "approved"].includes(e.approval) ? ["Tasdiqlandi — videoni Lola yaratadi", "s-ok"] : e.approval === "rejected" ? ["Rad etildi", "s-bad"] : ["—", ""];
+const SR_ST = { active: "Faol", paused: "To'xtatilgan", done: "Yakunlangan" };
+function renderSeries(b) {
+  const box = $("#seriesList"); if (!box) return;
+  const list = b.series || [];
+  if (!list.length) { box.innerHTML = `<div class="empty">Hali serial yo'q. Yuqoridan birinchi serialni boshlang — masalan, bitta oilaning uyi qanday qurilishini 10 qismda ko'rsating.</div>`; return; }
+  box.innerHTML = list.map((sr) => {
+    const eps = sr.episodes || [], done = eps.filter((e) => ["ready", "approved", "published"].includes(e.approval)).length;
+    const cr = eps.reduce((t, e) => t + (e.credits || 0), 0);
+    return `<div class="proj">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:1rem">🎬 ${esc(sr.title)}</b><span class="pill ${sr.status === "active" ? "st-working" : sr.status === "done" ? "st-idle" : "st-home"}">${SR_ST[sr.status] || esc(sr.status)}</span>
+        ${sr.status !== "done" ? `<button class="ghost sm" style="margin-left:auto" data-sr="${sr.id}" data-st="${sr.status === "active" ? "paused" : "active"}">${sr.status === "active" ? "To'xtatish" : "Davom ettirish"}</button>` : ""}</div>
+      <div class="note">${esc(sr.format_label || sr.format)} · ${esc(sr.model_label || sr.model)} · tasdiqlangan ${done}/${sr.episodes_planned} qism${cr ? ` · yozilgan qismlar ~${cr} kredit` : ""}</div>
+      <div class="meter"><i style="width:${Math.round(done / sr.episodes_planned * 100)}%"></i></div>
+      <div class="tasks">${eps.map((e) => { const [l, c] = EP_ST(e); return `<div><span>${e.no || ""}. ${esc(e.title)}${e.agent_name ? ` — <i>${esc(e.agent_name)}</i>` : ""}</span><b class="${c}">${esc(l)}${e.credits ? ` · ~${e.credits} kr` : ""}</b></div>`; }).join("") || `<div><span class="note">1-qism navbatdagi ish siklida yoziladi</span></div>`}</div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-sr]").forEach((btn) => btn.addEventListener("click", async () => {
+    if (S.mode === "live") { await api(`/api/series/${btn.dataset.sr}`, { method: "PATCH", body: JSON.stringify({ status: btn.dataset.st }) }); await loadBiz(); }
+    else { const sr = S.biz.series.find((x) => x.id === btn.dataset.sr); sr.status = btn.dataset.st; if (sr.status === "active") demoNextEpisode(sr); renderBiz(); }
+  }));
+}
+$("#seriesForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = { title: $("#srTitle").value.trim(), premise: $("#srPremise").value.trim(), format: $("#srFormat").value, episodes: +$("#srEp").value || 10, model: $("#srModel").value, cadence_days: +$("#srCad").value || 1 };
+  if (S.mode === "live") { await api("/api/teams/arxitektura/series", { method: "POST", body: JSON.stringify(body) }); await loadLive(); await loadBiz(); }
+  else demoCreateSeries(body);
+  e.target.reset(); e.target.closest("details").open = false; renderBiz();
+});
 function renderApprovals(b) {
   const box = $("#approvals");
   if (box.contains(document.activeElement) && box.querySelector(".ap.pending")) return; // ega yozayotganda halaqit bermaymiz
@@ -1238,10 +1286,10 @@ function renderApprovals(b) {
         <div class="note">${esc(ag)} · ${esc(a.channel)}${a.result ? " · " + esc(a.result) : ""}${a.owner_note ? " · Izohingiz: " + esc(a.owner_note) : ""}</div>
         ${["ready", "approved"].includes(a.status) ? `<div class="row"><button class="ghost sm" data-copy="${a.id}">Matnni nusxa olish</button></div>` : ""}</div>`;
     return `<div class="ap pending" data-ap="${a.id}">
-      <div class="ap-head"><span class="kind k-${esc(a.kind)}">${KIND_UZ[a.kind] || esc(a.kind)}</span><b>${esc(a.title)}</b><span class="ap-st" style="color:var(--sun-deep)">Qaroringiz kerak</span></div>
+      <div class="ap-head"><span class="kind k-${esc(a.kind)}">${a.title.startsWith("🎬") ? "🎬 Serial qismi" : KIND_UZ[a.kind] || esc(a.kind)}</span><b>${esc(a.title.replace(/^🎬 /, ""))}</b><span class="ap-st" style="color:var(--sun-deep)">Qaroringiz kerak</span></div>
       <div class="note">Tayyorladi: ${esc(ag)} · Kanal: ${esc(a.channel)}${a.kind === "publish" ? (chOk ? " (ulangan — tasdiqlasangiz avtomatik joylanadi)" : " (ulanmagan — tasdiqlangach qo'lda joylaysiz)") : ""}</div>
       <label for="apc_${a.id}">Matn (tahrirlashingiz mumkin)<textarea id="apc_${a.id}">${esc(a.content)}</textarea></label>
-      ${a.media_prompt ? `<div><div class="lb">Rasm/video prompti (Higgsfield)</div><div class="blk">${esc(a.media_prompt)}</div>
+      ${a.media_prompt ? `<div><div class="lb">${a.title.startsWith("🎬") ? "Ssenariy va kadrlar (Higgsfield video)" : "Rasm/video prompti (Higgsfield)"}</div><div class="blk">${esc(a.media_prompt)}</div>
         <div class="row" style="margin-top:6px"><button type="button" class="ghost sm" data-lola="${a.id}">Lolaga buyruq matnini nusxa olish</button></div></div>` : ""}
       ${a.kind === "publish" ? `<label for="apm_${a.id}">Media havolasi (Lola yaratgan rasm/video URL)<input id="apm_${a.id}" placeholder="https://…" value="${esc(a.media_url || "")}"></label>` : ""}
       <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b style="font-size:.9rem">${esc(a.cost || "0")}</b><span>Xarajat</span></div><div><b style="font-size:.9rem">${esc((a.expected || "—").split("\n")[0])}</b><span>Kutilgan natija</span></div></div>
@@ -1252,7 +1300,8 @@ function renderApprovals(b) {
   box.querySelectorAll("[data-apd]").forEach((btn) => btn.addEventListener("click", () => decideApproval(btn.dataset.id, btn.dataset.apd === "1")));
   box.querySelectorAll("[data-lola]").forEach((btn) => btn.addEventListener("click", () => {
     const a = b.approvals.find((x) => x.id === btn.dataset.lola);
-    copyText(`Lolaga vazifa: ${a.title} uchun surat. Prompt: ${a.media_prompt}`, btn);
+    copyText(a.title.startsWith("🎬") ? `Lolaga vazifa: «${a.title.replace("🎬 ", "")}» uchun video. Har kadrni alohida yarat, avval umumiy narxni ayt.\n\n${a.media_prompt}`
+      : `Lolaga vazifa: ${a.title} uchun surat. Prompt: ${a.media_prompt}`, btn);
   }));
   box.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyText(b.approvals.find((x) => x.id === btn.dataset.copy).content, btn)));
 }
@@ -1298,6 +1347,42 @@ $("#revForm").addEventListener("submit", async (e) => {
   e.target.reset();
 });
 
+// Demo: video seriallar
+S.biz.series = [];
+const DEMO_EP = ["Eski hovli sirlari", "Birinchi eskiz", "Buvining sharti", "Smeta zarbasi", "Poydevor kuni", "Devorlar ko'tarildi", "Interyer tanlovi", "Kalit topshirish"];
+function demoCreateSeries(body) {
+  const fmt = { shorts: ["YouTube Shorts · 9:16 · 30–60 s", "youtube"], reels: ["Instagram Reels · 9:16 · 30–60 s", "instagram"], long: ["YouTube video · 16:9 · 3–8 daqiqa", "youtube"] }[body.format];
+  const sr = { id: "sr" + Date.now(), ...body, episodes_planned: body.episodes, format_label: fmt[0], channel: fmt[1], status: "active",
+    model_label: body.model === "seedance_2_5" ? "Seedance 2.5 · 720p · yuqori sifat" : "MAGI-2 · 1080p · arzon", rate: body.model === "seedance_2_5" ? 7 : 2.5, episodes: [] };
+  S.biz.series.unshift(sr);
+  demoLog(`🎬 Yangi serial: «${sr.title}» — ${sr.episodes_planned} qism`);
+  if (!S.agents.some((a) => a.role === "screenwriter") && !S.hr.some((r) => r.role === "screenwriter")) {
+    S.hr.push({ id: "hrsw" + Date.now(), kind: "hire", role: "screenwriter", specialization: "video seriallar", reason: "Video seriallar uchun ssenariynavis kerak: ilgak, izchil qahramonlar, ochiq yakun. Hozircha qismlarni Nilufar yozadi." });
+    demoLog("HR taklifi egaga yuborildi: ssenariynavis (video seriallar)"); renderHR();
+  }
+  renderBiz(); setTimeout(() => demoNextEpisode(sr), 1500);
+}
+function demoNextEpisode(sr) {
+  if (sr.status !== "active" || S.day === "off") return;
+  if (sr.episodes.some((e) => e.task_status !== "accepted" || e.approval === "pending")) return;
+  if (sr.episodes.length >= sr.episodes_planned) { sr.status = "done"; demoLog(`🎬 «${sr.title}» serialining barcha qismlari tayyor.`); renderBiz(); return; }
+  const w = S.agents.find((a) => a.role === "screenwriter") || S.agents.find((a) => a.role === "marketer"), an = S.agents.find((a) => a.role === "analyst");
+  if (!w) return;
+  const no = sr.episodes.length + 1, title = `${no}-qism: ${DEMO_EP[(no - 1) % DEMO_EP.length]}`;
+  const ep = { id: "ep" + Date.now(), no, title, task_status: "assigned", approval: null, agent_name: w.name, seconds: 25, credits: Math.round(25 * sr.rate) };
+  sr.episodes.push(ep); renderBiz();
+  setA(w.id, "working", `Ssenariy: ${shortText(sr.title, 14)}, ${no}-qism`, "desk");
+  setTimeout(() => {
+    ep.task_status = "delivered"; setA(w.id, "idle", "Navbatdagi vazifani kutmoqda", "desk"); setA(an.id, "reviewing", "Serial qismini tekshirmoqda", "desk"); renderBiz();
+    setTimeout(() => {
+      ep.task_status = "accepted"; ep.approval = "pending"; w.tasks_done++; setA(an.id, "idle", "Navbatdagi ishni kutmoqda", "desk");
+      const shots = `Ilgak: «Bu uy 30 kunda butunlay o'zgaradi — lekin bitta muammo bor…»\n\n1-kadr · 5 s\nVertical cinematic establishing shot of an old Tashkent courtyard house at dawn, slow push-in, warm haze\n🎙 Bu — Karimovlar oilasining 40 yillik hovlisi.\n\n2-kadr · 10 s\nYoung female architect in a mustard jacket sketching a modern facade on a tablet in the courtyard, handheld, golden light\n🎙 Dilnoza bugun yangi uyning eskizini ko'rsatadi.\n\n3-kadr · 10 s\nSame architect in a mustard jacket turns the tablet to an elderly couple, faces react in surprise, close-up\n🎙 Lekin buvining bitta sharti bor… Davomi keyingi qismda.\n\nYakun: Buvining sharti nima?`;
+      demoApproval(w, "publish", sr.channel, `🎬 ${sr.title} — ${title}`, `«${sr.title}» — ${title}\nUyingiz loyihasi uchun DM yozing 📩\n(Video AI yordamida yaratilgan)\n#uyloyiha #arxitektura #serial`, shots,
+        "Ketma-ket qismlar obunachi va ko'rish vaqtini yig'adi", { series_id: sr.id, episode_id: ep.id, cost: `~${ep.credits} kredit (${sr.model_label}, 25 s) — Lola aniq narxni aytadi` });
+    }, 3500);
+  }, 6000);
+}
+
 // Demo: kontent va savdo liniyalari brauzerda
 const DEMO_POSTS = [
   { title: "Oldin/keyin: eski hovli → zamonaviy uy", channel: "instagram", caption: "Eski hovli → zamonaviy oilaviy uy 🏡\nKonsept, chizmalar va smeta — bir jamoada, 3 haftada.\nUyingiz loyihasi uchun bepul maslahat: DM yozing 📩\n(Tasvir AI yordamida yaratilgan)\n#arxitektura #uyloyiha #toshkent #interyer", prompt: "Photoreal before-and-after of an old Tashkent courtyard turned into a modern two-story family house, warm brick and walnut wood, golden hour, 35mm lens" },
@@ -1308,6 +1393,7 @@ let demoPostN = 0;
 function demoApproval(ag, kind, channel, title, content, media_prompt, expected, extra = {}) {
   S.biz.approvals.unshift({ id: "ap" + Date.now() + Math.random().toString(16).slice(2, 6), agent_id: ag.id, agent_name: ag.name, kind, channel, title, content, media_prompt,
     media_url: "", cost: kind === "publish" ? "Rasm ~2 kredit (Lola aniq narxni aytadi)" : "0", expected, status: "pending", ...extra });
+  if (extra.cost) S.biz.approvals[0].cost = extra.cost;
   demoLog(`🛎️ ${ag.name} ruxsat so'radi: ${title}`, ag.id); renderBiz();
 }
 function demoContentTick() {
@@ -1351,6 +1437,20 @@ function demoLeadStage(id, stage) {
 }
 function demoDecideApproval(id, approve, note, media_url, content) {
   const a = S.biz.approvals.find((x) => x.id === id); if (!a) return;
+  if (a.series_id) { // serial qismi: qaror → qism holati, keyin keyingi qism
+    const sr = S.biz.series.find((x) => x.id === a.series_id), ep = sr && sr.episodes.find((x) => x.id === a.episode_id);
+    a.status = approve ? "ready" : "rejected"; a.owner_note = note; a.media_url = media_url; if (content) a.content = content;
+    a.result = approve ? "Tasdiqlandi. Videoni Lola yaratadi (narxni aytib, tasdig'ingiz bilan), keyin joylaysiz." : "";
+    if (ep) ep.approval = a.status;
+    demoLog(approve ? `✅ Tasdiqlandi: ${a.title}` : `Ega rad etdi: ${a.title}${note ? " — " + note : ""}`, a.agent_id);
+    if (!approve && note && ep) { ep.task_status = "revision"; ep.approval = null; const w = S.agents.find((x) => x.id === a.agent_id);
+      setTimeout(() => { if (w) setA(w.id, "working", "Izoh bo'yicha qismni qayta yozmoqda", "desk"); renderBiz();
+        setTimeout(() => { if (w) setA(w.id, "idle", "Navbatdagi vazifani kutmoqda", "desk"); ep.task_status = "accepted"; ep.approval = "pending";
+          demoApproval(w || { id: a.agent_id, name: a.agent_name }, "publish", a.channel, a.title + " (2-variant)", a.content + `
+[Izohingiz hisobga olindi: ${note}]`, a.media_prompt, a.expected, { series_id: a.series_id, episode_id: a.episode_id, cost: a.cost }); }, 5000); }, 800);
+    } else if (sr) setTimeout(() => demoNextEpisode(sr), 2500);
+    renderBiz(); return;
+  }
   if (content) a.content = content; a.owner_note = note; a.media_url = media_url;
   if (!approve) {
     a.status = "rejected"; demoLog(`Ega rad etdi: ${a.title}${note ? " — " + note : ""}`, a.agent_id);

@@ -95,6 +95,15 @@ e'tirozlarga javob, keyingi qadam. Narxni asoslang (hajm, muddat, bosqichlar). T
 faqat egasining tasdig'idan keyin bo'ladi.""",
     },
     # Ishga olish uchun qo'shimcha shablonlar (menejer taklif qilishi mumkin)
+    "screenwriter": {
+        "title": "Ssenariynavis (video seriallar)",
+        "effort": "high",
+        "color": "#7E57C2",
+        "prompt": """Siz video seriallar ssenariynavisisiz. Har bir qism: birinchi 2 soniyada kuchli ilgak (hook), aniq hikoya,
+qism oxirida keyingisini ko'rishga undovchi ochiq yakun (cliffhanger). Seriya qahramonlari, uslubi va ohangi
+qismdan qismga bir xil qoladi. Har bir kadr uchun: davomiyligi, Higgsfield uchun inglizcha kinematografik video prompti
+(kamera harakati, yorug'lik, qahramonning tashqi ko'rinishi har safar bir xil so'zlar bilan) va o'zbekcha ovoz matni.""",
+    },
     "content": {
         "title": "Kontent-meyker (video · montaj)",
         "effort": "medium",

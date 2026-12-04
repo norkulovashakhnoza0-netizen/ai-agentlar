@@ -71,6 +71,19 @@ class LeadUpdate(BaseModel):
     note: str | None = None
 
 
+class Series(BaseModel):
+    title: str
+    premise: str
+    format: str = "shorts"
+    episodes: int = 10
+    model: str = "magi_2"
+    cadence_days: float = 1
+
+
+class SeriesStatus(BaseModel):
+    status: str
+
+
 class Revenue(BaseModel):
     source: str
     amount: float
@@ -119,6 +132,19 @@ def lead_update(lead_id: str, u: LeadUpdate):
         raise HTTPException(400, str(e))
 
 
+@app.post("/api/teams/{team}/series")
+def series_add(team: str, s: Series):
+    return business.create_series(team, s.title, s.premise, s.format, s.episodes, s.model, s.cadence_days)
+
+
+@app.patch("/api/series/{series_id}")
+def series_status(series_id: str, s: SeriesStatus):
+    try:
+        return business.set_series_status(series_id, s.status)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @app.post("/api/teams/{team}/revenue")
 def revenue_add(team: str, r: Revenue):
     if r.amount <= 0:
@@ -163,7 +189,8 @@ def agent_detail(agent_id: str):
     if not a:
         raise HTTPException(404)
     tasks = store.q("""SELECT t.*, COALESCE(p.title, CASE WHEN t.project_id LIKE 'content_%' THEN 'Kontent liniyasi'
-                       WHEN t.project_id LIKE 'sales_%' THEN 'Savdo liniyasi' ELSE 'Egadan bevosita buyruq' END) project_title FROM tasks t
+                       WHEN t.project_id LIKE 'sales_%' THEN 'Savdo liniyasi'
+                       WHEN t.project_id LIKE 'series_%' THEN 'Video serial' ELSE 'Egadan bevosita buyruq' END) project_title FROM tasks t
                        LEFT JOIN projects p ON p.id=t.project_id WHERE t.agent_id=? ORDER BY t.created_at DESC LIMIT 30""", (agent_id,))
     return {"agent": bus.public_agent(a), "tasks": tasks}
 

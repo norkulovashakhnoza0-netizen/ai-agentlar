@@ -140,6 +140,42 @@ kartasida ko'rinadi. Katalog va konsultatsiyalar kerakli shartnomalar sonini kam
 > Muhim: o'sish bilan **haqiqiy ishlab chiqarish quvvati** kerak bo'ladi. Loyihani imzolaydigan litsenziyali arxitektor,
 > keyinroq qurilish hamkorlari kerak. AI jamoa sotish, kontent va loyihaning 70–80% tayyorgarligini oladi; yuridik javobgarlik insonda qoladi.
 
+### Video seriallar studiyasi
+
+Seriallar oddiy postlardan ko'ra ko'proq daromad keltiradi. Har qism ilgak (hook) bilan boshlanib, ochiq yakun bilan
+tugaydi, shuning uchun tomoshabin keyingi qismni kutadi. Natijada obunachi, ko'rish vaqti va ishonch yig'iladi, ular esa
+pulga aylanadi.
+
+```mermaid
+flowchart LR
+    E1["Ega: serial g'oyasi, format, qismlar soni, model"] --> HR{"Ssenariynavis bormi?"}
+    HR -->|yo'q| H["Menejer ishga olishni taklif qiladi → ega tasdiqlaydi"]
+    HR -->|bor / vaqtincha marketolog| W["Ssenariy: ilgak + kadrlar (4–15 s, Higgsfield prompti, 🎙 ovoz) + ochiq yakun"]
+    W --> A["Malika: tekshiruv ≥75"] --> Q{"🛎️ Ega: qism + kredit narxi"}
+    Q -->|tasdiq| L["Lola: har kadr narxi → tasdiq → Higgsfield video"] --> V["Montaj + subtitr → media havolasi"] --> P["YouTube / Instagram"]
+    Q -->|rad + izoh| W
+    Q -->|qaror chiqdi| N["Keyingi qism yoziladi (jadval bo'yicha)"] --> W
+```
+
+- Keyingi qism **faqat** oldingisi bo'yicha qaror chiqqandan keyin yoziladi: kredit va kontent sizsiz to'planib qolmaydi.
+- Kredit **ikki marta** nazoratdan o'tadi: ssenariyni tasdiqlaganingizda taxminiy narx ko'rsatiladi, Lola esa video yaratishdan oldin aniq narxni aytadi.
+- Serialni istalgan payt to'xtatish yoki davom ettirish mumkin ("Seriallar" yorlig'i).
+
+**Video narxi (Higgsfield, 2026-12-04 smetasi):** MAGI-2 1080p — **25 kredit / 10 s**, Seedance 2.5 720p — **70 kredit / 10 s**.
+25 soniyalik qism ≈ 63 kredit (MAGI-2) yoki ≈ 175 kredit (Seedance). 862 kredit taxminan **13 qism**ga yetadi (MAGI-2).
+Shuning uchun aralash usul tavsiya etiladi: ilgak va asosiy sahnalar AI-videoda, qolgani bepul materialdan
+(renderlar, chizmalar, ekran yozuvi + ovoz).
+
+**Video qanday daromad keltiradi (halol):**
+
+| Manba | Shart / haqiqat |
+|---|---|
+| Mijoz so'rovlari | **Asosiy va eng tez manba.** Har qism oxirida CTA bor ("uyingiz loyihasi uchun DM"); lidlar savdo liniyasiga tushadi |
+| YouTube reklama daromadi (YPP) | 1 000 obunachi va 12 oyda 4 000 soat ko'rish **yoki** 90 kunda 10 mln Shorts ko'rishi kerak. Dastur mamlakatingizda mavjudligini YouTube Studio → "Earn" bo'limida tekshiring |
+| Homiylar (brend integratsiyasi) | Qurilish materiallari, mebel, santexnika brendlari. Odatda bir necha ming obunachidan keyin |
+| Raqamli mahsulotlar | Serialdagi uyning tayyor loyihasi katalogda sotiladi (49–149 $) |
+| Instagram | Reels uchun to'g'ridan-to'g'ri to'lov ko'p mamlakatlarda yo'q. Asosiy qiymati — mijozlar va homiylar |
+
 ## 5. HR: ishga olish va bo'shatish
 
 ```mermaid
@@ -205,10 +241,11 @@ flowchart LR
 | Menejer | `assign_task`, `accept_task`, `request_revision`, `reassign_task`, `propose_hire`, `propose_fire`, `request_approval`, `submit_final_report` |
 | Analitik | `submit_review(score, passed, issues, norms_check)` |
 | Marketolog (kontent liniyasi) | `submit_post(channel, title, caption, media_prompt, expected)` |
+| Ssenariynavis (seriallar) | `submit_episode(title, hook, shots[{seconds, prompt, voiceover}], cliffhanger, description)` |
 | Xodimlar, sotuvchi | Matnli natija (v2: fayl, chizma, smeta jadvali asboblari) |
 
 **API (biznes):** `GET /api/teams/{team}/business`, `POST /api/approvals/{id}`, `POST /api/teams/{team}/leads`,
-`PATCH /api/leads/{id}`, `POST /api/teams/{team}/revenue`.
+`PATCH /api/leads/{id}`, `POST /api/teams/{team}/revenue`, `POST /api/teams/{team}/series`, `PATCH /api/series/{id}`.
 
 **Xavfsizlik va ishonchlilik:** `strict: true` asbob sxemalari. Xavfsizlik filtri rad etsa, server tomonda
 muqobil modelga o'tiladi (`fallbacks: "default"`). Xatolar jurnalga yoziladi va sikl to'xtamaydi.
@@ -219,7 +256,7 @@ Tashqi harakatlarning yagona yo'li — `decide_approval()`; agentlarda joylash y
 | Vosita | Nima uchun | Eslatma |
 |---|---|---|
 | **Claude Pro** | Lola (surat ustasi) va boshqa ko'nikmalar Claude suhbatida ishlaydi | Pro obunasi **API kalitini bermaydi**. Server jonli rejimda ishlashi uchun console.anthropic.com dan alohida API kalit (to'lov ishlatilgan hajmga qarab) kerak. Kalitsiz hamma narsa demo rejimda ishlaydi |
-| **Higgsfield** | Post va videolar uchun rasm/video | Claude suhbatidagi Lola orqali, narxni aytib, tasdiq bilan. Natija havolasi Qarorlar markazidagi "Media havolasi" maydoniga qo'yiladi |
+| **Higgsfield** | Post uchun rasm, serial qismlari uchun video | Claude suhbatidagi Lola orqali, narxni aytib, tasdiq bilan. Natija havolasi Qarorlar markazidagi "Media havolasi" maydoniga qo'yiladi |
 | **Instagram** | Avtomatik joylash | Business/Creator akkaunt + Facebook sahifa + Meta ilova → `IG_USER_ID`, `IG_ACCESS_TOKEN` |
 | **YouTube** | Shorts/video joylash | Google Cloud OAuth → `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (`YT_PRIVACY`, standart `public`). AI-kontent `containsSyntheticMedia` bilan belgilanadi |
 
@@ -230,8 +267,8 @@ Kanal ulanmagan bo'lsa, tasdiqlangan post "qo'lda joylashga tayyor" holatiga o't
 
 | Bosqich | Muddat | Nima qo'shiladi | Natija |
 |---|---|---|---|
-| **v1 — Poydevor** ✅ | hozir | Arxitektura bo'limi (9 agent), menejer→xodim→analitik sikli, HR, kunlik rejim, animatsion ofis, xodim paneli, **Qarorlar markazi, kontent va savdo liniyalari, mijozlar voronkasi, daromad maqsadi**, Instagram/YouTube joylash moduli | Ishlaydigan, daromadga yo'naltirilgan prototip |
-| **v2 — Daromadni tezlashtirish** | 3–5 hafta | Instagram DM va izohlardan avtomatik lid; Telegram-bot: qarorlarni telefonda tasdiqlash; post statistikasi (qamrov, DM) → marketologga qayta aloqa; chizmalar SVG/DXF, smeta Excel, PDF taklif; ShNQ bazasi (RAG); tayyor loyihalar katalogi sahifasi va to'lov (Click/Payme) | Birinchi barqaror oylik daromad |
+| **v1 — Poydevor** ✅ | hozir | Arxitektura bo'limi (9 agent), menejer→xodim→analitik sikli, HR, kunlik rejim, animatsion ofis, xodim paneli, **Qarorlar markazi, kontent va savdo liniyalari, video seriallar studiyasi, mijozlar voronkasi, daromad maqsadi**, Instagram/YouTube joylash moduli | Ishlaydigan, daromadga yo'naltirilgan prototip |
+| **v2 — Daromadni tezlashtirish** | 3–5 hafta | Kadrlarni avtomatik montaj, subtitr va ovoz (TTS); Instagram DM va izohlardan avtomatik lid; Telegram-bot: qarorlarni telefonda tasdiqlash; post statistikasi (qamrov, DM) → marketologga qayta aloqa; chizmalar SVG/DXF, smeta Excel, PDF taklif; ShNQ bazasi (RAG); tayyor loyihalar katalogi sahifasi va to'lov (Click/Payme) | Birinchi barqaror oylik daromad |
 | **v3 — Ko'p bo'limli korxona** | 2–3 oy | Bosh direktor-agent; alohida Marketing va Moliya bo'limlari (hisob-faktura, to'lovlar, byudjet nazorati); Managed Agents'ga o'tish; ko'p qavatli ofis | 3+ bo'lim |
 | **v4 — Shaxsiy hayot** | 3–4 oy | Kundalik/rejalar bo'limi, kalendar va pochta ulanishi, IT bo'limi | Hayotni yengillashtiruvchi yordamchilar |
 | **v5 — Mahsulot** | 6+ oy | Ko'p foydalanuvchi, obuna, mobil ilova, 3D ofis, agentlar xotirasi va o'sishi | Sotiladigan SaaS — o'zi alohida daromad manbai |
@@ -254,3 +291,4 @@ Qiymatni kod hajmi emas, quyidagilar belgilaydi:
 - Qurilish loyihasi qonunan litsenziyali mutaxassis imzosini talab qiladi.
 - Daromad prognozi — faraz. Haqiqiy natija bozor, narx, kontent sifati va sizning sotuvdagi ishtirokingizga bog'liq.
 - Server Higgsfield'ga to'g'ridan-to'g'ri ulanmaydi (v1). Media Lola orqali yaratiladi va havolasi qo'lda qo'yiladi.
+- Kadrlarni bitta videoga ulash (montaj) va subtitr v1 da qo'lda qilinadi (CapCut va h.k.). v2 da avtomatlashtiriladi.

@@ -54,6 +54,10 @@ CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY, team TEXT, name TEXT, channel TEXT, need TEXT, value REAL DEFAULT 0,
   stage TEXT DEFAULT 'new', note TEXT, created_at REAL, updated_at REAL
 );
+CREATE TABLE IF NOT EXISTS series (
+  id TEXT PRIMARY KEY, team TEXT, title TEXT, premise TEXT, format TEXT, channel TEXT,
+  episodes_planned INTEGER, cadence_days REAL DEFAULT 1, model TEXT, status TEXT DEFAULT 'active', created_at REAL
+);
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, team TEXT, agent_id TEXT,
   kind TEXT, message TEXT
